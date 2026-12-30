@@ -2,8 +2,19 @@ import { useState } from "react";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useTags, useCreateTag } from "@/hooks/use-tags";
 import { useWorkspace } from "@/lib/workspace-context";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+} from "@/components/ui/command";
 
 export function TagPicker({
   selectedIds,
@@ -19,12 +30,12 @@ export function TagPicker({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  const filtered = tags.filter((t) =>
-    t.name.toLowerCase().includes(search.toLowerCase()),
+  const filtered = tags.filter((tag) =>
+    tag.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   const exactMatch = tags.find(
-    (t) => t.name.toLowerCase() === search.toLowerCase(),
+    (tag) => tag.name.toLowerCase() === search.toLowerCase(),
   );
   const showCreate = search.trim().length > 0 && !exactMatch;
 
@@ -50,7 +61,7 @@ export function TagPicker({
     });
   }
 
-  const selectedTags = tags.filter((t) => selectedIds.includes(t.id));
+  const selectedTags = tags.filter((tag) => selectedIds.includes(tag.id));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -59,49 +70,55 @@ export function TagPicker({
           type="button"
           role="combobox"
           aria-expanded={open}
-          className="flex flex-wrap gap-1.5 p-2 min-h-9 w-full border border-input bg-transparent text-xs text-left cursor-pointer focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 hover:bg-muted/50 transition-colors"
+          aria-controls="tag-picker-options"
+          className="flex min-h-9 w-full cursor-pointer flex-wrap items-center gap-1.5 border border-input bg-muted/40 p-2 text-left text-xs transition-colors hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-input/20"
         >
           {selectedTags.length > 0 ? (
             selectedTags.map((tag) => (
               <span
                 key={tag.id}
-                className="inline-flex items-center gap-1 bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium"
+                className="inline-flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-xs font-normal text-foreground"
               >
                 {tag.name}
                 <span
                   role="button"
                   tabIndex={-1}
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  aria-label={`Remove ${tag.name}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
                     handleRemove(tag.id);
                   }}
-                  className="inline-flex items-center justify-center hover:bg-primary/20 transition-colors"
+                  className="inline-flex size-4 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
-                  <XIcon className="w-3 h-3" />
+                  <XIcon className="size-3" />
                 </span>
               </span>
             ))
           ) : (
-            <span className="text-muted-foreground/60">Add tags...</span>
+            <span className="text-xs text-muted-foreground/70">Add tags…</span>
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0 shadow-md" align="start">
+      <PopoverContent
+        id="tag-picker-options"
+        className="w-(--radix-popover-trigger-width) min-w-56 p-0 shadow-md"
+        align="start"
+      >
         <Command shouldFilter={false}>
           <CommandInput
             value={search}
             onValueChange={setSearch}
-            placeholder="Search tags..."
+            placeholder="Search or create a tag…"
           />
           <CommandList>
             <CommandEmpty>
               {showCreate ? (
                 <button
                   type="button"
-                  className="w-full text-left px-3 py-2 text-xs text-primary hover:bg-muted transition-colors flex items-center gap-2"
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs text-foreground transition-colors hover:bg-muted"
                   onClick={handleCreate}
                 >
-                  <PlusIcon className="w-3.5 h-3.5" />
+                  <PlusIcon className="size-3.5 text-chart-2" />
                   Create &ldquo;{search.trim()}&rdquo;
                 </button>
               ) : (
@@ -122,8 +139,11 @@ export function TagPicker({
                 </CommandItem>
               ))}
               {showCreate && filtered.length > 0 && (
-                <CommandItem onSelect={handleCreate} className="text-primary gap-2 px-3 text-xs">
-                  <PlusIcon className="w-3.5 h-3.5" />
+                <CommandItem
+                  onSelect={handleCreate}
+                  className="gap-2 px-3 text-xs text-foreground"
+                >
+                  <PlusIcon className="size-3.5 text-chart-2" />
                   Create &ldquo;{search.trim()}&rdquo;
                 </CommandItem>
               )}

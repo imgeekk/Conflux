@@ -1,9 +1,9 @@
-import Loader from "@/components/Loader"
+import Loader from "@/components/Loader";
 
-const Loading = () => {
+export default function Loading() {
   return (
-    <div className="h-full w-full flex items-center justify-center"><Loader /></div>
-  )
+    <div className="flex h-full w-full items-center justify-center">
+      <Loader />
+    </div>
+  );
 }
-
-export default Loading

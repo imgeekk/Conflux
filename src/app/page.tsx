@@ -23,13 +23,7 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 /* ─── data ─────────────────────────────────────────────────────────── */
 
@@ -54,25 +48,20 @@ const PROBLEMS = [
   },
 ];
 
-
 const STEPS = [
   {
-    num: "01",
     title: "Write your team\u2019s knowledge",
-    body: "Create spaces for Engineering, Product, Operations \u2014 whatever your team needs. Write documents in a clean editor. Tag them by topic.",
+    body: "Create spaces for Engineering, Product, Operations, or whatever your team needs. Write documents in a clean editor. Tag them by topic.",
   },
   {
-    num: "02",
     title: "Ask anything",
     body: "Search with a question, not keywords. Conflux embeds your query, finds the most relevant content using vector similarity search, and synthesises a grounded answer from your own documents.",
   },
   {
-    num: "03",
     title: "Verify and improve",
-    body: "Post questions your team asks repeatedly. The AI drafts answers. Teammates verify them. Verified answers enter the search index \u2014 the knowledge base gets smarter every time someone contributes.",
+    body: "Post questions your team asks repeatedly. The AI drafts answers. Teammates verify them. Verified answers enter the search index, so the knowledge base gets smarter every time someone contributes.",
   },
   {
-    num: "04",
     title: "Discover your experts",
     body: "Conflux scores every contribution silently. Who wrote the most about payments? Who\u2019s answered the most auth questions? The right person surfaces automatically when the AI isn\u2019t confident enough.",
   },
@@ -82,7 +71,7 @@ const TECH_CARDS = [
   {
     icon: DatabaseIcon,
     title: "pgvector semantic search",
-    body: "Every document is chunked and embedded into PostgreSQL with pgvector. Cosine similarity retrieval \u2014 no separate vector database needed.",
+    body: "Every document is chunked and embedded into PostgreSQL with pgvector. Cosine similarity retrieval, with no separate vector database needed.",
   },
   {
     icon: BrainIcon,
@@ -92,12 +81,12 @@ const TECH_CARDS = [
   {
     icon: ChartLineUpIcon,
     title: "Self-building knowledge graph",
-    body: "Expert scores accumulate from writing, answering, and peer acceptance. The expertise map builds itself from behaviour \u2014 nobody fills in a profile.",
+    body: "Expert scores accumulate from writing, answering, and peer acceptance. The expertise map builds itself from behaviour, so nobody fills in a profile.",
   },
   {
     icon: CheckCircleIcon,
     title: "Human-in-the-loop verification",
-    body: "AI drafts answers. Humans verify them. Accepted answers re-enter the search index as a new embedded source \u2014 improving retrieval over time.",
+    body: "AI drafts answers. Humans verify them. Accepted answers re-enter the search index as a new embedded source, improving retrieval over time.",
   },
   {
     icon: ShieldIcon,
@@ -115,12 +104,12 @@ const USE_CASES = [
   {
     icon: LightningIcon,
     title: "Engineering teams",
-    body: "Stop answering the same questions about the codebase. Runbooks, architecture decisions, and deployment guides \u2014 searchable and AI-answerable in seconds.",
+    body: "Stop answering the same questions about the codebase. Runbooks, architecture decisions, and deployment guides, searchable and AI-answerable in seconds.",
   },
   {
     icon: BookOpenIcon,
     title: "Product teams",
-    body: "Keep specs, decisions, and research findable. When someone asks \u201Cwhy did we build it this way\u201D, the answer is one search away \u2014 not buried in a two-year-old Notion page.",
+    body: "Keep specs, decisions, and research findable. When someone asks \u201Cwhy did we build it this way\u201D, the answer is one search away, not buried in a two-year-old Notion page.",
   },
   {
     icon: UsersThreeIcon,
@@ -129,38 +118,46 @@ const USE_CASES = [
   },
 ];
 
-const STACK = ["Next.js", "PostgreSQL", "pgvector", "Gemini AI", "Prisma", "BetterAuth"];
-
 const MOCK_DOCS = [
-  { title: "Billing retry runbook", meta: "Engineering · Maya", date: "Aug 18" },
-  { title: "Launch checklist", meta: "Product · Rohan", date: "Aug 16" },
-  { title: "Auth architecture notes", meta: "Engineering · Anika", date: "Aug 12" },
+  { title: "Billing retry runbook", author: "Maya", date: "Aug 18" },
+  { title: "Launch checklist", author: "Rohan", date: "Aug 16" },
+  { title: "Auth architecture notes", author: "Anika", date: "Aug 12" },
 ];
 
 const MOCK_QUESTIONS = [
-  { title: "How do retries work after a failed charge?", meta: "Payments · 2 answers" },
-  { title: "Who owns invite permissions?", meta: "Platform · 1 answer" },
-  { title: "Where is the release checklist?", meta: "Product · 3 answers" },
+  { title: "How do retries work after a failed charge?", meta: "Payments, 2 answers" },
+  { title: "Who owns invite permissions?", meta: "Platform, 1 answer" },
+  { title: "Where is the release checklist?", meta: "Product, 3 answers" },
 ];
 
 /* ─── components ───────────────────────────────────────────────────── */
 
-function ScrollAwareHeader({ scrollContainer }: { scrollContainer: React.RefObject<HTMLDivElement | null> }) {
+function ScrollAwareHeader({
+  scrollContainer,
+}: {
+  scrollContainer: React.RefObject<HTMLDivElement | null>;
+}) {
   const { scrollY } = useScroll({ container: scrollContainer });
   const top = useTransform(scrollY, [0, 100], ["0px", "12px"]);
 
   return (
     <motion.header
       style={{ top }}
-      className="sticky z-50 bg-background/80 backdrop-blur-xl max-w-6xl mx-auto border border-border/50"
+      className="sticky z-50 mx-auto max-w-6xl border-x border-b border-border/60 bg-background/85 backdrop-blur-xl"
     >
-      <div className="flex h-14 items-center justify-between px-6">
-        <Link href="/" className="flex flex-1 items-center justify-start gap-1.5">
-          <img src="/logo.png" alt="Conflux Logo" className="h-6 w-6" />
-          <span className="text-lg uppercase font-semibold">Conflux</span>
+      <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <img
+            src="/logo.png"
+            alt="Conflux Logo"
+            className="size-6 border border-border bg-background p-0.5"
+          />
+          <span className="text-sm font-medium">
+            Conflux
+          </span>
         </Link>
 
-        <nav className="hidden flex-3 items-center justify-center gap-6 text-xs text-muted-foreground md:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-6 text-[11px] font-normal text-muted-foreground md:flex">
           {NAV_LINKS.map((link) =>
             link.external ? (
               <a
@@ -168,7 +165,7 @@ function ScrollAwareHeader({ scrollContainer }: { scrollContainer: React.RefObje
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-foreground transition-colors"
+                className="transition-colors hover:text-foreground"
               >
                 {link.label}
               </a>
@@ -176,7 +173,7 @@ function ScrollAwareHeader({ scrollContainer }: { scrollContainer: React.RefObje
               <a
                 key={link.href}
                 href={link.href}
-                className="hover:text-foreground transition-colors"
+                className="transition-colors hover:text-foreground"
               >
                 {link.label}
               </a>
@@ -184,13 +181,18 @@ function ScrollAwareHeader({ scrollContainer }: { scrollContainer: React.RefObje
           )}
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <Link href="/login">
-            <Button variant="outline" className="hidden sm:inline-flex">Log in</Button>
-          </Link>
-          <Link href="/login">
-            <Button>Get started free</Button>
-          </Link>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="hidden sm:inline-flex"
+          >
+            <Link href="/login">Log in</Link>
+          </Button>
+          <Button size="sm" asChild>
+            <Link href="/login">Get started free</Link>
+          </Button>
         </div>
       </div>
     </motion.header>
@@ -202,120 +204,114 @@ function ScrollAwareHeader({ scrollContainer }: { scrollContainer: React.RefObje
 export default function LandingPage() {
   useLightTheme();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
   return (
     <div ref={scrollContainerRef} className="h-full overflow-y-auto bg-chart-1/5">
       <ScrollAwareHeader scrollContainer={scrollContainerRef} />
 
-      <main className="">
-        <section id="hero" className="relative overflow-hidden py-24 md:py-50 max-w-380 mx-auto bg-[url('/hero.png')] bg-center bg-cover">
-          <div className="text-center">
+      <main>
+        <section
+          id="hero"
+          className="relative mx-auto max-w-380 overflow-hidden bg-[url('/hero.png')] bg-center bg-cover py-24 md:py-40"
+        >
+          <div className="relative mx-auto max-w-4xl px-6 text-center">
             <Reveal delay={80}>
-              <h1 className="mt-4 text-background text-4xl leading-[1.1] tracking-tighter md:text-6xl">
-                Your team&rsquo;s <span className="font-serif italic pr-1">knowledge</span>,
+              <h1 className="text-balance text-4xl font-medium leading-[1.08] text-background md:text-6xl lg:text-7xl">
+                Your team&rsquo;s knowledge,
                 <br />
-                finally <span className="font-serif italic pr-1">findable</span>.
+                finally findable.
               </h1>
             </Reveal>
 
             <Reveal delay={160}>
-              <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-muted md:text-base">
+              <p className="mx-auto mt-6 max-w-xl text-pretty text-sm leading-relaxed text-muted md:text-base">
                 Conflux combines a document editor, AI-powered search, and
-                automatic expert discovery - so your team stops losing
+                automatic expert discovery, so your team stops losing
                 knowledge in Slack threads and stale Notion pages.
               </p>
             </Reveal>
 
             <Reveal delay={240}>
-              <div className="mt-8 flex items-center justify-center gap-3">
-                <Link
-                  href="/login"
-                >
-                  <Button>
-                    Start for free
-                  </Button>
-                </Link>
-                <Link
-                  href="https://github.com/imgeekk/Conflux"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button variant="secondary">
-                    <GithubLogoIcon className="w-3.5 h-3.5" />
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Button size="lg" asChild>
+                  <Link href="/login">Start for free</Link>
+                </Button>
+                <Button variant="secondary" size="lg" asChild>
+                  <Link
+                    href="https://github.com/imgeekk/Conflux"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <GithubLogoIcon className="size-3.5" />
                     View on GitHub
-                  </Button>
-                </Link>
-
+                  </Link>
+                </Button>
               </div>
             </Reveal>
 
             <Reveal delay={320}>
               <p className="mt-5 text-[11px] text-muted/80">
-                Free to use &middot; Open source &middot; No credit card required
+                Free to use, open source, no credit card required
               </p>
             </Reveal>
           </div>
         </section>
 
         <section id="problem" className="py-24 md:py-32">
-          <div className="mx-auto max-w-5xl px-6">
-            <Reveal>
-              <span className="mb-2 block text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-                The problem
-              </span>
-            </Reveal>
+          <div className="mx-auto max-w-4xl px-6">
             <Reveal delay={60}>
-              <h2 className="text-2xl tracking-tight md:text-3xl">
+              <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
                 Every team has a knowledge problem.
                 <br className="hidden md:block" />
                 Nobody has solved it.
               </h2>
             </Reveal>
 
-            <div className="mt-12 grid gap-4 md:grid-cols-3">
-              {PROBLEMS.map((p, i) => (
-                <Reveal key={p.title} delay={100 + i * 80}>
-                  <Card className="h-full">
-                    <CardContent>
-                      <div className="mb-3 flex h-8 w-8 items-center justify-center bg-muted">
-                        {i === 0 ? (
-                          <FileIcon className="h-4 w-4 text-muted-foreground" />
-                        ) : i === 1 ? (
-                          <MagnifyingGlassIcon className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <UsersThreeIcon className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </div>
-                      <h3 className="text-sm font-semibold">{p.title}</h3>
-                      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                        {p.body}
+            <div className="mt-10 border-t border-border">
+              {PROBLEMS.map((problem, index) => (
+                <Reveal key={problem.title} delay={100 + index * 80}>
+                  <div className="flex items-start gap-4 border-b border-border py-6">
+                    <div className="flex size-9 shrink-0 items-center justify-center border border-border bg-muted/40">
+                      {index === 0 ? (
+                        <FileIcon className="size-4 text-muted-foreground" />
+                      ) : index === 1 ? (
+                        <MagnifyingGlassIcon className="size-4 text-muted-foreground" />
+                      ) : (
+                        <UsersThreeIcon className="size-4 text-muted-foreground" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-medium">
+                        {problem.title}
+                      </h3>
+                      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                        {problem.body}
                       </p>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="features" className="border-t border-border/50 py-24 md:py-32">
+        <section
+          id="features"
+          className="border-t border-border/60 py-24 md:py-32"
+        >
           <div className="mx-auto max-w-5xl px-6">
-            <Reveal>
-              <span className="mb-2 block text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-                How Conflux fixes this
-              </span>
-            </Reveal>
             <Reveal delay={60}>
-              <h2 className="text-2xl tracking-tight md:text-3xl">
+              <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
                 Three things no single tool does together.
               </h2>
             </Reveal>
 
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
               {/* Mockup 1: SearchSheet */}
               <Reveal delay={100}>
-                <div className="flex h-full flex-col border border-border bg-background shadow-sm">
+                <div className="flex h-full flex-col border border-border bg-card">
                   <div className="border-b border-border p-4">
-                    <h3 className="text-sm font-semibold">Search</h3>
+                    <h3 className="text-sm font-medium">Search</h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Ask a question, get an answer.
                     </p>
@@ -331,9 +327,11 @@ export default function LandingPage() {
                     </Button>
                   </div>
                   <div className="flex-1 space-y-3 overflow-hidden p-4">
-                    <div className="flex items-start gap-2 rounded border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-600">
-                      <WarningIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>The AI isn&rsquo;t fully confident about this answer.</span>
+                    <div className="flex items-start gap-2 border border-border bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
+                      <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                      <span>
+                        The AI isn&rsquo;t fully confident about this answer.
+                      </span>
                     </div>
 
                     <p className="text-xs leading-relaxed text-foreground">
@@ -342,34 +340,38 @@ export default function LandingPage() {
                       into the customer workspace.
                     </p>
 
-                    <div className="flex items-center gap-2 rounded border border-border p-2.5">
-                      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/30 text-[10px] font-medium">
+                    <div className="flex items-center gap-2 border border-border p-2.5">
+                      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/10 text-[10px] font-normal text-chart-2">
                         A
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium">
+                        <p className="truncate text-xs font-normal">
                           Consider asking Anika Menon
                         </p>
                         <p className="truncate text-[10px] text-muted-foreground">
-                          Top expert on Payments · 184 pts
+                          Top expert on Payments, 184 pts
                         </p>
                       </div>
                     </div>
 
                     <div>
-                      <p className="mb-1.5 text-[10px] font-medium text-muted-foreground">
+                      <p className="mb-1.5 text-[11px] font-normal text-muted-foreground">
                         Sources
                       </p>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <FileIcon className="h-3 w-3 shrink-0" />
+                          <FileIcon className="size-3 shrink-0" />
                           <span className="truncate">Billing retry runbook</span>
-                          <span className="ml-auto shrink-0 text-[10px]">Maya</span>
+                          <span className="ml-auto shrink-0 text-[10px]">
+                            Maya
+                          </span>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <QuestionMarkIcon className="h-3 w-3 shrink-0" />
+                          <QuestionMarkIcon className="size-3 shrink-0" />
                           <span className="truncate">Failed charge handling</span>
-                          <span className="ml-auto shrink-0 text-[10px]">Anika</span>
+                          <span className="ml-auto shrink-0 text-[10px]">
+                            Anika
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -379,46 +381,46 @@ export default function LandingPage() {
 
               {/* Mockup 2: Q&A page */}
               <Reveal delay={180}>
-                <div className="flex h-full flex-col border border-border bg-background shadow-sm">
+                <div className="flex h-full flex-col border border-border bg-card">
                   <div className="border-b border-border p-4">
-                    <h3 className="text-sm font-semibold">Q&A</h3>
+                    <h3 className="text-sm font-medium">Q&amp;A</h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Ask, verify, improve.
                     </p>
                   </div>
                   <div className="flex-1 space-y-4 overflow-hidden p-4">
-                    {/* question */}
                     <div>
-                      <p className="text-xs font-medium text-foreground">
+                      <p className="text-xs font-normal text-foreground">
                         How does payment retry work?
                       </p>
                       <p className="mt-0.5 text-[10px] text-muted-foreground">
-                        Asked by Marcus · 2 hours ago
+                        Asked by Marcus, 2 hours ago
                       </p>
                     </div>
 
-                    {/* ai draft */}
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="inline-block h-2 w-2 rounded-full bg-chart-2" />
+                        <span className="inline-block size-2 rounded-full bg-chart-2" />
                         <span className="text-[10px] text-muted-foreground">
                           AI-generated draft
                         </span>
                       </div>
-                      <div className="flex items-start gap-2 rounded border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-600">
-                        <WarningIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        <span>The AI isn&rsquo;t fully confident about this answer.</span>
+                      <div className="flex items-start gap-2 border border-border bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
+                        <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                        <span>
+                          The AI isn&rsquo;t fully confident about this answer.
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 rounded border border-border p-2.5">
-                        <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/30 text-[10px] font-medium">
+                      <div className="flex items-center gap-2 border border-border p-2.5">
+                        <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/10 text-[10px] font-normal text-chart-2">
                           A
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium">
+                          <p className="truncate text-xs font-normal">
                             Consider asking Anika Menon
                           </p>
                           <p className="truncate text-[10px] text-muted-foreground">
-                            Top expert on Payments · 184 pts
+                            Top expert on Payments, 184 pts
                           </p>
                         </div>
                       </div>
@@ -428,21 +430,21 @@ export default function LandingPage() {
                       </p>
                     </div>
 
-                    {/* accepted answer */}
                     <div className="border-t border-border pt-3">
                       <div className="flex items-center gap-1.5">
-                        <CheckCircleIcon className="h-3 w-3 text-green-500" />
-                        <span className="text-[10px] font-medium text-green-600">
+                        <CheckCircleIcon className="size-3 text-chart-2" />
+                        <span className="text-[10px] font-normal text-chart-2">
                           Accepted answer
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs leading-relaxed text-foreground">
                         The retry runs on a 24h cycle. First attempt at T+24h,
                         second at T+48h. After both fail, the charge is marked
-                        "final" and the customer gets a notification.
+                        &ldquo;final&rdquo; and the customer gets a
+                        notification.
                       </p>
                       <p className="mt-1 text-[10px] text-muted-foreground">
-                        Answered by Anika · verified by Marcus
+                        Answered by Anika, verified by Marcus
                       </p>
                     </div>
                   </div>
@@ -451,35 +453,65 @@ export default function LandingPage() {
 
               {/* Mockup 3: ExpertPanel */}
               <Reveal delay={260}>
-                <div className="flex h-full flex-col border border-border bg-background shadow-sm">
+                <div className="flex h-full flex-col border border-border bg-card">
                   <div className="border-b border-border p-4">
-                    <h3 className="text-sm font-semibold">Expert discovery</h3>
+                    <h3 className="text-sm font-medium">
+                      Expert discovery
+                    </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Know who knows what.
                     </p>
                   </div>
                   <div className="flex-1 overflow-hidden p-4">
-                    <p className="mb-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
+                    <p className="mb-3 text-[11px] font-normal text-muted-foreground">
                       Top experts
                     </p>
                     <div className="space-y-3">
                       {[
-                        { initials: "AM", name: "Anika Menon", tag: "Payments", pts: 184 },
-                        { initials: "PR", name: "Priya Rajan", tag: "Integrations", pts: 142 },
-                        { initials: "JL", name: "James Lee", tag: "Auth", pts: 97 },
-                        { initials: "SK", name: "Sarah Kim", tag: "Deployment", pts: 83 },
-                        { initials: "MC", name: "Marcus Chen", tag: "Billing", pts: 71 },
-                      ].map((e) => (
-                        <div key={e.name} className="flex items-center gap-2.5">
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/30 text-[10px] font-medium">
-                            {e.initials}
+                        {
+                          initials: "AM",
+                          name: "Anika Menon",
+                          tag: "Payments",
+                          pts: 184,
+                        },
+                        {
+                          initials: "PR",
+                          name: "Priya Rajan",
+                          tag: "Integrations",
+                          pts: 142,
+                        },
+                        {
+                          initials: "JL",
+                          name: "James Lee",
+                          tag: "Auth",
+                          pts: 97,
+                        },
+                        {
+                          initials: "SK",
+                          name: "Sarah Kim",
+                          tag: "Deployment",
+                          pts: 83,
+                        },
+                        {
+                          initials: "MC",
+                          name: "Marcus Chen",
+                          tag: "Billing",
+                          pts: 71,
+                        },
+                      ].map((expert) => (
+                        <div
+                          key={expert.name}
+                          className="flex items-center gap-2.5"
+                        >
+                          <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-chart-2/10 text-[10px] font-normal text-chart-2">
+                            {expert.initials}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-medium text-foreground">
-                              {e.name}
+                            <p className="truncate text-xs font-normal text-foreground">
+                              {expert.name}
                             </p>
                             <p className="truncate text-[10px] text-muted-foreground">
-                              {e.tag} · {e.pts} pts
+                              {expert.tag}, {expert.pts} pts
                             </p>
                           </div>
                         </div>
@@ -493,90 +525,92 @@ export default function LandingPage() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="border-t border-border/50 py-24 md:py-32">
+        <section
+          id="how-it-works"
+          className="border-t border-border/60 py-24 md:py-32"
+        >
           <div className="mx-auto max-w-5xl px-6">
-            <Reveal>
-              <span className="mb-2 block text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-                How it works
-              </span>
-            </Reveal>
             <Reveal delay={60}>
-              <h2 className="text-2xl  tracking-tight md:text-3xl">
+              <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
                 From question to answer in seconds.
               </h2>
             </Reveal>
 
             <div className="mt-12 space-y-6">
               <Reveal delay={100}>
-                <div className="border border-border bg-background p-5 shadow-sm">
+                <div className="border border-border bg-card p-5">
                   <div className="mb-6 flex items-start justify-between gap-4">
                     <div>
                       <div className="mb-1 flex items-center gap-2">
-                        <FolderIcon className="h-7 w-7 shrink-0 text-chart-2" />
-                        <h3 className="text-xl font-semibold text-foreground">
+                        <FolderIcon className="size-6 shrink-0 text-chart-2" />
+                        <h3 className="text-xl font-medium text-foreground">
                           Engineering
                         </h3>
                       </div>
-                      <p className="ml-9 text-sm text-muted-foreground">
+                      <p className="ml-8 text-sm text-muted-foreground">
                         Runbooks, architecture notes, and launch questions.
                       </p>
                     </div>
                     <div className="hidden items-center gap-2 sm:flex">
                       <Button variant="outline" size="sm">
-                        <QuestionMarkIcon className="h-3.5 w-3.5" />
+                        <QuestionMarkIcon className="size-3.5" />
                         Ask
                       </Button>
                       <Button size="sm">
-                        <FileIcon className="h-3.5 w-3.5" />
+                        <FileIcon className="size-3.5" />
                         New doc
                       </Button>
                     </div>
                   </div>
 
-                  <div className="mb-6 grid grid-cols-2 gap-3">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>12</CardTitle>
-                        <CardDescription>Documents</CardDescription>
-                      </CardHeader>
-                    </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>9</CardTitle>
-                        <CardDescription>Questions asked</CardDescription>
-                      </CardHeader>
-                    </Card>
+                  <div className="mb-6 grid grid-cols-2 divide-x divide-border border border-border bg-background">
+                    <div className="px-4 py-3">
+                      <p className="text-xs font-normal text-muted-foreground">
+                        Documents
+                      </p>
+                      <p className="mt-1.5 text-2xl font-medium leading-none tracking-tight text-foreground tabular-nums">
+                        12
+                      </p>
+                    </div>
+                    <div className="px-4 py-3">
+                      <p className="text-xs font-normal text-muted-foreground">
+                        Questions asked
+                      </p>
+                      <p className="mt-1.5 text-2xl font-medium leading-none tracking-tight text-foreground tabular-nums">
+                        9
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <h4 className="text-md font-medium text-muted-foreground">
+                        <h4 className="text-xs font-normal text-muted-foreground">
                           Documents
                         </h4>
-                        <span className="text-xs text-muted-foreground">
-                          New doc →
+                        <span className="text-[11px] text-muted-foreground">
+                          New doc
                         </span>
                       </div>
                       <div className="space-y-2">
                         {MOCK_DOCS.map((doc) => (
                           <div
                             key={doc.title}
-                            className="flex items-center gap-3 border border-input bg-background p-3"
+                            className="flex items-center gap-3 border border-border bg-background p-3"
                           >
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-muted">
-                              <FileIcon className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted/40">
+                              <FileIcon className="size-4 text-muted-foreground" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-foreground">
+                              <p className="truncate text-sm font-normal text-foreground">
                                 {doc.title}
                               </p>
                               <p className="mt-0.5 text-xs text-muted-foreground">
-                                {doc.meta.split(" · ")[1]}
+                                {doc.author}
                               </p>
                             </div>
                             <div className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
-                              <ClockIcon className="h-3 w-3" />
+                              <ClockIcon className="size-3" />
                               {doc.date}
                             </div>
                           </div>
@@ -586,28 +620,28 @@ export default function LandingPage() {
 
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <h4 className="text-md font-medium text-muted-foreground">
+                        <h4 className="text-xs font-normal text-muted-foreground">
                           Questions
                         </h4>
-                        <span className="text-xs text-muted-foreground">
-                          Ask a question →
+                        <span className="text-[11px] text-muted-foreground">
+                          Ask a question
                         </span>
                       </div>
                       <div className="space-y-2">
-                        {MOCK_QUESTIONS.map((q) => (
+                        {MOCK_QUESTIONS.map((question) => (
                           <div
-                            key={q.title}
-                            className="flex items-center gap-3 border border-input bg-background p-3"
+                            key={question.title}
+                            className="flex items-center gap-3 border border-border bg-background p-3"
                           >
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-chart-4/10">
-                              <QuestionMarkIcon className="h-4 w-4 text-chart-4" />
+                            <div className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted/40">
+                              <QuestionMarkIcon className="size-4 text-chart-2" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-foreground">
-                                {q.title}
+                              <p className="truncate text-sm font-normal text-foreground">
+                                {question.title}
                               </p>
                               <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                {q.meta}
+                                {question.meta}
                               </p>
                             </div>
                           </div>
@@ -618,17 +652,16 @@ export default function LandingPage() {
                 </div>
               </Reveal>
 
-              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
-                {STEPS.map((s, i) => (
-                  <Reveal key={s.num} delay={150 + i * 70}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {STEPS.map((step, index) => (
+                  <Reveal key={step.title} delay={150 + index * 70}>
                     <Card className="h-full">
                       <CardContent>
-                        <span className="text-[10px] text-muted-foreground/50">
-                          {s.num}
-                        </span>
-                        <h3 className="mt-2 text-sm font-semibold">{s.title}</h3>
+                        <h3 className="text-sm font-medium">
+                          {step.title}
+                        </h3>
                         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                          {s.body}
+                          {step.body}
                         </p>
                       </CardContent>
                     </Card>
@@ -640,27 +673,22 @@ export default function LandingPage() {
         </section>
 
         {/* Tech credibility */}
-        <section className="border-t border-border/50 py-24 md:py-32">
+        <section className="border-t border-border/60 py-24 md:py-32">
           <div className="mx-auto max-w-5xl px-6">
-            <Reveal>
-              <span className="mb-2 block text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-                Under the hood
-              </span>
-            </Reveal>
             <Reveal delay={60}>
-              <h2 className="text-2xl  tracking-tight md:text-3xl">
-                Built on real infrastructure, not demos.
+              <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
+                Built for production, not demos.
               </h2>
             </Reveal>
 
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {TECH_CARDS.map((t, i) => (
-                <Reveal key={t.title} delay={80 + i * 60}>
-                  <div className="group h-full border border-border bg-background/70 p-5 transition-colors hover:bg-background">
-                    <t.icon className="mb-3 w-4 h-4 text-muted-foreground" />
-                    <h3 className="text-xs font-semibold">{t.title}</h3>
-                    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                      {t.body}
+            <div className="mt-12 grid gap-4 sm:grid-cols-2">
+              {TECH_CARDS.map((tech, index) => (
+                <Reveal key={tech.title} delay={80 + index * 60}>
+                  <div className="group h-full border border-border bg-card p-5 transition-colors hover:border-chart-2/40">
+                    <tech.icon className="mb-3 size-4 text-chart-2" />
+                    <h3 className="text-[13px] font-medium">{tech.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      {tech.body}
                     </p>
                   </div>
                 </Reveal>
@@ -670,85 +698,91 @@ export default function LandingPage() {
         </section>
 
         {/* Use cases */}
-        <section className="border-t border-border/50 py-24 md:py-32">
-          <div className="mx-auto max-w-5xl px-6">
-            <Reveal>
-              <h2 className="text-2xl  tracking-tight md:text-3xl">
+        <section className="border-t border-border/60 py-24 md:py-32">
+          <div className="mx-auto max-w-4xl px-6">
+            <Reveal delay={60}>
+              <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
                 Built for teams that move fast and
                 <br className="hidden md:block" />
                 can&rsquo;t afford to lose knowledge.
               </h2>
             </Reveal>
 
-            <div className="mt-12">
-              <div className="grid gap-4 md:grid-cols-3">
-                {USE_CASES.map((u, i) => (
-                  <Reveal key={u.title} delay={100 + i * 80}>
-                    <Card className="h-full">
-                      <CardContent>
-                        <u.icon className="mb-3 h-4 w-4 text-muted-foreground" />
-                        <h3 className="text-sm font-semibold">{u.title}</h3>
-                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                          {u.body}
-                        </p>
-                        <div className="mt-5 border-t border-border pt-4">
-                          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                            <span>{i === 0 ? "Runbooks" : i === 1 ? "Specs" : "FAQs"}</span>
-                            <span>{i === 0 ? "184" : i === 1 ? "96" : "42"}</span>
-                          </div>
-                          <div className="mt-2 h-1.5 bg-border">
-                            <div
-                              className="h-full bg-chart-1"
-                              style={{ width: `${72 - i * 12}%` }}
-                            />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Reveal>
-                ))}
-              </div>
+            <div className="mt-10 border-t border-border">
+              {USE_CASES.map((useCase, index) => (
+                <Reveal key={useCase.title} delay={100 + index * 80}>
+                  <div className="flex flex-col gap-4 border-b border-border py-6 sm:flex-row sm:items-start sm:gap-5">
+                    <div className="flex size-9 shrink-0 items-center justify-center border border-border bg-muted/40">
+                      <useCase.icon className="size-4 text-chart-2" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base font-medium">
+                        {useCase.title}
+                      </h3>
+                      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                        {useCase.body}
+                      </p>
+                    </div>
+                    <div className="w-full shrink-0 sm:w-40">
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>
+                          {index === 0
+                            ? "Runbooks"
+                            : index === 1
+                              ? "Specs"
+                              : "FAQs"}
+                        </span>
+                        <span className="tabular-nums">
+                          {index === 0 ? "184" : index === 1 ? "96" : "42"}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 bg-border">
+                        <div
+                          className="h-full bg-chart-2"
+                          style={{ width: `${72 - index * 12}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* cta */}
-        <section className="bg-[url('/cta.png')] bg-cover py-24 md:py-32">
+        {/* CTA */}
+        <section className="border-t border-border/60 bg-[url('/cta.png')] bg-cover py-24 md:py-32">
           <div className="mx-auto max-w-5xl px-6">
-            <div className="grid items-center gap-8 p-6 md:grid-cols-[1fr_auto] md:p-8">
+            <div className="grid items-center gap-8 border border-border bg-background/85 p-6 backdrop-blur md:grid-cols-[1fr_auto] md:p-8">
               <div>
-                <Reveal>
-                  <h2 className="text-2xl tracking-tight md:text-3xl">
+                <Reveal delay={80}>
+                  <h2 className="text-balance text-2xl font-medium leading-tight md:text-3xl">
                     Your team&rsquo;s knowledge shouldn&rsquo;t
-                    <br />
+                    <br className="hidden md:block" />
                     live in one person&rsquo;s head.
                   </h2>
                 </Reveal>
-                <Reveal delay={100}>
-                  <p className="mt-4 text-sm text-foreground/70">
+                <Reveal delay={140}>
+                  <p className="mt-4 text-sm text-muted-foreground">
                     Conflux is free, open source, and ready to use today.
                   </p>
                 </Reveal>
               </div>
               <Reveal delay={200}>
                 <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
-                  <Link
-                    href="/login"
-                  >
-                    <Button>
-                      Get started free
-                    </Button>
-                  </Link>
-                  <a
-                    href="https://github.com/imgeekk/Conflux"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button variant="outline" className="flex items-center gap-2">
-                      <GithubLogoIcon className="w-3.5 h-3.5" />
+                  <Button size="lg" asChild>
+                    <Link href="/login">Get started free</Link>
+                  </Button>
+                  <Button variant="outline" size="lg" asChild>
+                    <Link
+                      href="https://github.com/imgeekk/Conflux"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <GithubLogoIcon className="size-3.5" />
                       Star on GitHub
-                    </Button>
-                  </a>
+                    </Link>
+                  </Button>
                 </div>
               </Reveal>
             </div>
@@ -756,34 +790,34 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border/50 py-10">
+      <footer className="border-t border-border/60 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 md:flex-row">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <img src="/logo.png" alt="Conflux Logo" className="h-4 w-4" />
-            <span>
-              Conflux - Team knowledge that compounds.
-            </span>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <img src="/logo.png" alt="Conflux Logo" className="size-4" />
+            <span>Conflux. Team knowledge that compounds.</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-muted-foreground/60">
+          <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
             <a
               href="https://github.com/imgeekk/Conflux"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors"
+              className="transition-colors hover:text-foreground"
             >
               GitHub
             </a>
-            {/* <a href="#" className="hover:text-foreground transition-colors">
-              Documentation
-            </a>
-            <a href="#" className="hover:text-foreground transition-colors">
-              Report a bug
-            </a> */}
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-6 flex items-center justify-center pt-6 text-[11px] text-muted-foreground">
-          Built with 🧠 by<Link href="https://github.com/imgeekk" target="_blank" rel="noopener noreferrer" className="hover:text-chart-4 transition-colors">&nbsp;Maniac</Link>
+        <div className="mx-auto flex max-w-6xl items-center justify-center px-6 pt-6 text-[11px] text-muted-foreground">
+          Built by{" "}
+          <Link
+            href="https://github.com/imgeekk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 font-normal text-foreground underline-offset-4 transition-colors hover:text-chart-2 hover:underline"
+          >
+            Maniac
+          </Link>
         </div>
       </footer>
     </div>

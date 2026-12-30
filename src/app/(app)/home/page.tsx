@@ -4,19 +4,16 @@ import {
   FileIcon,
   QuestionMarkIcon,
   ClockIcon,
+  PlusIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
 import { getTopExpertsInWorkspace } from "@/lib/services";
 import { ExpertPanel } from "@/components/ExpertPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { ListRow } from "@/components/ListRow";
 
 export default async function HomePage() {
   const session = await requireSession();
@@ -29,158 +26,168 @@ export default async function HomePage() {
     include: { workspace: true },
   });
 
-  const recentDocs = await prisma.document.findMany({
-    where: { space: { workspaceId: membership?.workspaceId } },
-    orderBy: { updatedAt: "desc" },
-    take: 5,
-    include: { author: true, space: true },
-  });
+  if (!membership) redirect("/new-workspace");
 
-  const recentQuestions = await prisma.question.findMany({
-    where: { space: { workspaceId: membership?.workspaceId } },
-    orderBy: { createdAt: "desc" },
-    take: 5,
-    include: { author: true, space: true, answers: true },
-  });
+  const workspaceId = membership.workspaceId;
 
-  const experts = await getTopExpertsInWorkspace(
-    membership?.workspaceId || "",
-    5,
-  );
+  const [recentDocs, recentQuestions, docCount, questionCount, experts] =
+    await Promise.all([
+      prisma.document.findMany({
+        where: { space: { workspaceId } },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        include: { author: true, space: true },
+      }),
+      prisma.question.findMany({
+        where: { space: { workspaceId } },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        include: { author: true, space: true, answers: true },
+      }),
+      prisma.document.count({ where: { space: { workspaceId } } }),
+      prisma.question.count({ where: { space: { workspaceId } } }),
+      getTopExpertsInWorkspace(workspaceId, 5),
+    ]);
+
+  const firstName = session.user.name?.split(" ")[0] ?? "there";
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="mb-8">
-        <h1 className="text-xl font-semibold text-primary">
-          Good to see you, {session.user.name?.split(" ")[0]}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Here's what's happening in {membership?.workspace.name}
-        </p>
-      </div>
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-6 md:gap-8">
+      <PageHeader
+        title={`Good to see you, ${firstName}`}
+        description={`Here's what's been happening in ${membership.workspace.name}. Ask a question, or catch up on what your team has written.`}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/questions">
+                <QuestionMarkIcon className="size-3.5" />
+                All questions
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/spaces/new">
+                <PlusIcon className="size-3.5" />
+                New space
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
-      <div className="flex flex-col lg:flex-row gap-6 flex-1 min-h-0">
-        <div className="flex-1 flex flex-col min-h-0">
-          <div className="grid grid-cols-2 gap-3 md:gap-4 mb-6 md:mb-8">
-            <Card>
-              <CardHeader className="p-3 md:p-4">
-                <CardTitle>{recentDocs.length}</CardTitle>
-                <CardDescription>Documents</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="p-3 md:p-4">
-                <CardTitle>{recentQuestions.length}</CardTitle>
-                <CardDescription>Questions asked</CardDescription>
-              </CardHeader>
-            </Card>
+      <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col gap-6">
+          <div className="grid shrink-0 grid-cols-2 divide-x divide-border border border-border bg-card">
+            <div className="px-4 py-4 md:px-5">
+              <p className="text-[10px] font-normal text-muted-foreground">
+                Documents
+              </p>
+              <p className="mt-1.5 text-2xl font-medium leading-none tracking-tight text-foreground tabular-nums">
+                {docCount}
+              </p>
+            </div>
+            <div className="px-4 py-4 md:px-5">
+              <p className="text-[10px] font-normal text-muted-foreground">
+                Questions asked
+              </p>
+              <p className="mt-1.5 text-2xl font-medium leading-none tracking-tight text-foreground tabular-nums">
+                {questionCount}
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0 md:grid-rows-1">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 md:grid-cols-2">
             {/* Recent docs */}
-            <div className="flex flex-col min-h-0">
-              <h2 className="text-md font-medium text-muted-foreground mb-3 shrink-0">
-                Recent documents
-              </h2>
-              {recentDocs.length === 0 ? (
-                <Card className="text-center flex-1">
-                  <CardContent className="h-full flex flex-col items-center justify-center py-4">
-                    <Button variant="outline" asChild className="pointer-events-none">
-                      <FileIcon className="w-10 h-10 mb-2 text-muted-foreground" />
-                    </Button>
-                    <p className="text-sm text-muted-foreground mb-0.5">
-                      No documents yet. To get started
-                    </p>
-                    <Button variant="secondary" asChild>
-                      <Link href="/spaces/new">Create a space</Link>
-                    </Button>{" "}
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
-                  {recentDocs.map((doc) => (
-                    <Button
-                      key={doc.id}
-                      variant="outline"
-                      asChild
-                      className="w-full h-auto justify-start gap-3 p-3"
-                    >
-                      <Link href={`/spaces/${doc.spaceId}/docs/${doc.id}`}>
-                        <div className="w-8 h-8 bg-chart-2/10 flex items-center justify-center shrink-0">
-                          <FileIcon className="w-4 h-4 text-chart-2" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">
-                            {doc.title}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {doc.space.name} · {doc.author.name}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
-                          <ClockIcon className="w-3 h-3" />
-                          {new Date(doc.updatedAt).toLocaleDateString()}
-                        </div>
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <section className="flex min-h-0 flex-col">
+              <div className="mb-3 flex shrink-0 items-center justify-between">
+                <h2 className="text-sm font-normal text-foreground">
+                  Recent documents
+                </h2>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  Last {recentDocs.length}
+                </span>
+              </div>
+              <div className="feed-scrollbar-thin min-h-0 flex-1 overflow-y-auto border border-border bg-card">
+                {recentDocs.length === 0 ? (
+                  <EmptyState
+                    icon={<FileIcon className="size-5" />}
+                    title="No documents yet"
+                    description="Create a space for a topic, then write the first document your team will thank you for."
+                    action={
+                      <Button variant="secondary" size="sm" asChild>
+                        <Link href="/spaces/new">Create a space</Link>
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-border">
+                    {recentDocs.map((doc) => (
+                      <ListRow
+                        key={doc.id}
+                        href={`/spaces/${doc.spaceId}/docs/${doc.id}`}
+                        icon={<FileIcon className="size-4" />}
+                        title={doc.title}
+                        meta={`${doc.space.name}, ${doc.author.name}`}
+                        trailing={
+                          <>
+                            <ClockIcon className="size-3" />
+                            {new Date(doc.updatedAt).toLocaleDateString()}
+                          </>
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
 
             {/* Recent questions */}
-            <div className="flex flex-col min-h-0">
-              <h2 className="text-md font-medium text-muted-foreground mb-3 shrink-0">
-                Recent questions
-              </h2>
-              {recentQuestions.length === 0 ? (
-                <Card className="text-center flex-1">
-                  <CardContent className="h-full flex flex-col items-center justify-center py-4">
-                    <Button variant="outline" asChild  className="pointer-events-none">
-                      <QuestionMarkIcon className="w-10 h-10 mb-2 text-muted-foreground" />
-                    </Button>
-                    <p className="text-sm text-muted-foreground mb-0.5">
-                      No questions yet
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
-                  {recentQuestions.map((q) => (
-                    <Button
-                      key={q.id}
-                      variant="outline"
-                      asChild
-                      className="w-full h-auto justify-start gap-3 p-3"
-                    >
-                      <Link href={`/spaces/${q.spaceId}/questions/${q.id}`}>
-                        <div className="w-8 h-8 bg-chart-2/10 flex items-center justify-center shrink-0">
-                          <QuestionMarkIcon className="w-4 h-4 text-chart-2" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">
-                            {q.text}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {q.space.name} · {q.answers.length} answer
-                            {q.answers.length !== 1 ? "s" : ""}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
-                          <ClockIcon className="w-3 h-3" />
-                          {new Date(q.createdAt).toLocaleDateString()}
-                        </div>
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <section className="flex min-h-0 flex-col">
+              <div className="mb-3 flex shrink-0 items-center justify-between">
+                <h2 className="text-sm font-normal text-foreground">
+                  Recent questions
+                </h2>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  Last {recentQuestions.length}
+                </span>
+              </div>
+              <div className="feed-scrollbar-thin min-h-0 flex-1 overflow-y-auto border border-border bg-card">
+                {recentQuestions.length === 0 ? (
+                  <EmptyState
+                    icon={<QuestionMarkIcon className="size-5" />}
+                    title="No questions yet"
+                    description="Open a space to ask a question. The AI drafts an answer from your docs, and teammates verify it."
+                    action={
+                      <Button variant="secondary" size="sm" asChild>
+                        <Link href="/spaces/new">Create a space</Link>
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-border">
+                    {recentQuestions.map((question) => (
+                      <ListRow
+                        key={question.id}
+                        href={`/spaces/${question.spaceId}/questions/${question.id}`}
+                        icon={<QuestionMarkIcon className="size-4" />}
+                        title={question.text}
+                        meta={`${question.space.name}, ${question.answers.length} answer${question.answers.length !== 1 ? "s" : ""}`}
+                        trailing={
+                          <>
+                            <ClockIcon className="size-3" />
+                            {new Date(question.createdAt).toLocaleDateString()}
+                          </>
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
         </div>
 
-        <aside className="hidden lg:block w-64 shrink-0">
-          <ExpertPanel title="Top Experts" experts={experts} />
+        <aside className="hidden w-72 shrink-0 lg:block">
+          <ExpertPanel title="Top experts" experts={experts} />
         </aside>
       </div>
     </div>

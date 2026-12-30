@@ -46,7 +46,7 @@ export async function generateAnswer(
   const prompt = `You are a helpful team knowledge assistant for Conflux.
 Answer the question using ONLY the context provided below.
 Be concise and direct. If the context doesn't contain enough information to answer confidently, say so clearly.
-Always answer in plain text — no markdown formatting.
+Always answer in plain text, with no markdown formatting.
 
 Context:
 ${context}

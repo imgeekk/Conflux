@@ -59,8 +59,9 @@ export function TipTapEditor({
     editable: !readOnly,
     editorProps: {
       attributes: {
-        class:
-          "prose prose-sm prose-neutral dark:prose-invert max-w-none focus:outline-none min-h-[300px] p-4",
+        class: readOnly
+          ? "prose prose-sm prose-neutral dark:prose-invert max-w-none focus:outline-none"
+          : "prose prose-sm prose-neutral dark:prose-invert max-w-none focus:outline-none min-h-[320px] p-4 sm:p-6",
       },
     },
     extensions: [
@@ -103,7 +104,9 @@ export function TipTapEditor({
   return (
     <div
       className={
-        readOnly ? "" : "border border-border bg-background overflow-hidden min-w-0"
+        readOnly
+          ? "min-w-0"
+          : "min-w-0 overflow-hidden border border-border bg-card"
       }
     >
       <EditorContext.Provider value={{ editor }}>
@@ -166,7 +169,13 @@ export function TipTapEditor({
           </Toolbar>
         )}
 
-        <div className="overflow-y-auto overflow-x-hidden max-h-[calc(100vh-280px)] scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/40">
+        <div
+          className={
+            readOnly
+              ? "overflow-x-hidden"
+              : "max-h-[calc(100dvh-340px)] min-h-64 overflow-x-hidden overflow-y-auto scrollbar-thin"
+          }
+        >
           <EditorContent editor={editor} role="presentation" />
         </div>
       </EditorContext.Provider>

@@ -147,14 +147,22 @@
     /* Light mode */
     --tt-button-default-bg-color: var(--transparent);
     --tt-button-hover-bg-color: var(--tt-gray-light-200);
-    --tt-button-active-bg-color: var(--tt-gray-light-a-100);
+    --tt-button-active-bg-color: color-mix(
+      in oklch,
+      var(--chart-2) 14%,
+      transparent
+    );
     --tt-button-active-bg-color-emphasized: var(
       --tt-brand-color-100
     ); //more important active state
     --tt-button-active-bg-color-subdued: var(
       --tt-gray-light-a-100
     ); //less important active state
-    --tt-button-active-hover-bg-color: var(--tt-gray-light-200);
+    --tt-button-active-hover-bg-color: color-mix(
+      in oklch,
+      var(--chart-2) 22%,
+      transparent
+    );
     --tt-button-active-hover-bg-color-emphasized: var(
       --tt-brand-color-200
     ); //more important active state hover
@@ -167,14 +175,22 @@
     .dark & {
       --tt-button-default-bg-color: var(--transparent);
       --tt-button-hover-bg-color: var(--tt-gray-dark-200);
-      --tt-button-active-bg-color: var(--tt-gray-dark-a-100);
+      --tt-button-active-bg-color: color-mix(
+        in oklch,
+        var(--chart-2) 24%,
+        transparent
+      );
       --tt-button-active-bg-color-emphasized: var(
         --tt-brand-color-900
       ); //more important active state
       --tt-button-active-bg-color-subdued: var(
         --tt-gray-dark-a-100
       ); //less important active state
-      --tt-button-active-hover-bg-color: var(--tt-gray-dark-200);
+      --tt-button-active-hover-bg-color: color-mix(
+        in oklch,
+        var(--chart-2) 32%,
+        transparent
+      );
       --tt-button-active-hover-bg-color-emphasized: var(
         --tt-brand-color-800
       ); //more important active state hover

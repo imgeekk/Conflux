@@ -21,7 +21,7 @@ export default async function AppLayout({
         <Sidebar />
         <SidebarInset className="overflow-y-auto min-h-0">
           <Topbar />
-          <main className="flex-1 flex flex-col p-4 md:p-6 bg-background text-foreground">
+          <main className="flex min-h-0 flex-1 flex-col bg-background p-4 text-foreground md:p-6">
             {children}
           </main>
         </SidebarInset>

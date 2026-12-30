@@ -5,40 +5,36 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
-  ArrowUpIcon,
-  QuestionMarkIcon,
-  SparkleIcon,
-  SmileySadIcon,
   CheckCircleIcon,
+  QuestionMarkIcon,
+  SmileySadIcon,
+  SparkleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
 import { useQuestions, useCreateQuestion } from "@/hooks/use-questions";
 import { useRetryAnswer } from "@/hooks/use-retry-answer";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
+import { Composer } from "@/components/Composer";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHeader } from "@/components/PageHeader";
 import Loader from "@/components/Loader";
-import { Card, CardContent } from "@/components/ui/card";
-import { BorderBeam } from "border-beam";
+
 export default function QuestionsPage() {
   const params = useParams<{ spaceId: string }>();
   const spaceId = params.spaceId;
+
   const [text, setText] = useState("");
   const { data: questions = [], isLoading } = useQuestions(spaceId);
   const { mutate: createQuestion, isPending } = useCreateQuestion();
   const { mutateAsync: retryAnswer } = useRetryAnswer();
   const [retryingId, setRetryingId] = useState<string | null>(null);
+
   function submit() {
     if (!text.trim() || isPending) return;
     createQuestion(
       { text: text.trim(), spaceId },
       { onSuccess: () => setText("") },
     );
-  }
-
-  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    submit();
   }
 
   async function handleRetry(questionId: string) {
@@ -50,175 +46,153 @@ export default function QuestionsPage() {
       setRetryingId(null);
     }
   }
+
   return (
-    <div className="flex flex-col h-[calc(100dvh-6rem)] w-full max-w-4xl mx-auto">
-      <div id="header" className="shrink-0 pt-1 pb-3">
-        <Button variant="ghost" asChild size="sm">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col">
+      <div className="flex shrink-0 items-center pb-2">
+        <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href={`/spaces/${spaceId}`}>
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeftIcon className="size-3.5" />
             Back to space
           </Link>
         </Button>
       </div>
-      <div
-        id="questions-feed"
-        className="flex-1 min-h-0 overflow-y-auto space-y-3 px-1 py-1 feed-scrollbar-thin"
-      >
+
+      <PageHeader
+        title="Questions & answers"
+        description="Ask anything about this space. Conflux drafts an answer from your documents, and your team verifies it."
+      />
+
+      <div className="mt-6 flex shrink-0 items-center justify-between">
+        <h2 className="text-sm font-normal text-foreground">
+          Question index
+        </h2>
+        <span className="text-[11px] text-muted-foreground tabular-nums">
+          {questions.length} total
+        </span>
+      </div>
+
+      <div className="feed-scrollbar-thin mt-3 min-h-0 flex-1 overflow-y-auto border border-border bg-card">
         {isLoading ? (
-          <div className="h-full flex items-center justify-center py-12">
-            <Loader />
+          <div className="flex h-full items-center justify-center py-16">
+            <Loader size="sm" />
           </div>
         ) : questions.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">
-            <SmileySadIcon className="w-6 h-6" />
-            <p className="text-sm text-muted-foreground text-center">
-              No questions yet.
-            </p>
-          </div>
+          <EmptyState
+            icon={<QuestionMarkIcon className="size-5" />}
+            title="No questions yet"
+            description="Ask the first question about this space. The AI drafts an answer from your docs, then your team can refine or accept it."
+          />
         ) : (
-          [...questions].reverse().map((q) => {
-            const isPending = (q.id as string).startsWith("pending-");
-            const answers = (q as any).answers ?? [];
-            const hasAccepted = answers.some((a: any) => a.isAccepted);
-            const cardContent = (
-              <>
-                <CardContent>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-chart-2/10 mt-0.5 flex items-center justify-center shrink-0">
-                      <QuestionMarkIcon className="w-4 h-4 text-chart-2" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{q.text}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {(q as any).author?.name} ·{" "}
+          <div className="divide-y divide-border">
+            {[...questions].reverse().map((q) => {
+              const isOptimistic = q.id.startsWith("pending-");
+              const answers = q.answers ?? [];
+              const hasAccepted = answers.some((answer) => answer.isAccepted);
+              const featuredAnswer =
+                answers.find((answer) => answer.isAccepted) ?? answers[0];
+              const isGenerating =
+                isOptimistic || retryingId === q.id;
+
+              return (
+                <div
+                  key={q.id}
+                  className="group relative flex items-start gap-3 px-4 py-4 transition-colors focus-within:bg-muted/30 hover:bg-muted/30"
+                >
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-border bg-background text-chart-2 transition-colors group-hover:border-chart-2/40">
+                    <QuestionMarkIcon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div>
+                      <p className="text-pretty text-sm font-normal leading-snug text-foreground">
+                        {q.text}
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        {q.author?.name ?? "You"},{" "}
                         {new Date(q.createdAt).toLocaleDateString()}
                       </p>
                     </div>
-                  </div>
-                </CardContent>
-                {answers.length > 0 ? (
-                  <CardContent>
-                    <div className="pl-8 space-y-1">
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap text-primary">
-                        {answers[0].body}
-                      </p>
-                      {answers[0].isAiDraft && (
-                        <div className="flex items-center gap-1.5">
-                          <SparkleIcon className="w-3.5 h-3.5 text-chart-2" />
-                          <span className="text-xs text-muted-foreground">
-                            AI-generated draft
+
+                    {featuredAnswer ? (
+                      <div className="space-y-1.5 border-l-2 border-l-border pl-3">
+                        <p className="line-clamp-3 whitespace-pre-wrap text-pretty text-[13px] leading-relaxed text-muted-foreground">
+                          {featuredAnswer.body}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                          {featuredAnswer.isAiDraft && (
+                            <span className="inline-flex items-center gap-1">
+                              <SparkleIcon className="size-3 text-chart-2" />
+                              AI-generated draft
+                            </span>
+                          )}
+                          {featuredAnswer.isAiDraft &&
+                            featuredAnswer.lowConfidence && (
+                              <span className="inline-flex items-center gap-1 text-foreground">
+                                <WarningIcon className="size-3 text-destructive" />
+                                Low confidence
+                              </span>
+                            )}
+                          {hasAccepted && (
+                            <span className="inline-flex items-center gap-1 text-chart-2">
+                              <CheckCircleIcon
+                                className="size-3"
+                                weight="fill"
+                              />
+                              Accepted
+                            </span>
+                          )}
+                          <span>
+                            {answers.length} answer
+                            {answers.length !== 1 ? "s" : ""}
                           </span>
                         </div>
-                      )}
-                      {answers[0].isAiDraft && answers[0].lowConfidence && (
-                        <div className="flex items-center gap-1.5">
-                          <WarningIcon className="w-3.5 h-3.5 text-amber-500" />
-                          <span className="text-xs text-amber-600 dark:text-amber-400">
-                            Low confidence
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                        {hasAccepted && (
-                          <span className="flex items-center gap-1 text-chart-2">
-                            <CheckCircleIcon className="w-3 h-3" weight="fill" />
-                            Accepted
-                          </span>
-                        )}
-                        <span>
-                          {answers.length} answer
-                          {answers.length !== 1 ? "s" : ""}
-                        </span>
                       </div>
-                    </div>
-                  </CardContent>
-                ) : isPending ? (
-                  <CardContent>
-                    <div className="pl-8">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    ) : isGenerating ? (
+                      <div className="flex items-center gap-2 border-l-2 border-l-border pl-3 text-xs text-muted-foreground">
                         <Loader size="xs" />
                         Generating answer…
                       </div>
-                    </div>
-                  </CardContent>
-                ) : retryingId === q.id ? (
-                  <CardContent>
-                    <div className="pl-8">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Loader size="xs" />
-                        Generating answer…
-                      </div>
-                    </div>
-                  </CardContent>
-                ) : (
-                  <CardContent>
-                    <div className="pl-8">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <SmileySadIcon className="w-3.5 h-3.5" />
-                        AI couldn't generate an answer
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2 border-l-2 border-l-border pl-3 text-xs text-muted-foreground">
+                        <SmileySadIcon className="size-3.5" />
+                        AI couldn&apos;t generate an answer
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="z-10"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            handleRetry(q.id);
-                          }}
+                          size="xs"
+                          className="relative z-10"
+                          onClick={() => handleRetry(q.id)}
                         >
                           Try again
                         </Button>
                       </div>
-                    </div>
-                  </CardContent>
-                )}
-              </>
-            );
-            return isPending ? (
-              <Card key={q.id}>{cardContent}</Card>
-            ) : (
-              <Link key={q.id} href={`/spaces/${spaceId}/questions/${q.id}`} className="block">
-                <Card>{cardContent}</Card>
-              </Link>
-            );
-          })
+                    )}
+                  </div>
+
+                  {!isOptimistic && (
+                    <Link
+                      href={`/spaces/${spaceId}/questions/${q.id}`}
+                      className="absolute inset-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/50"
+                      aria-label={`Open question: ${q.text}`}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
-      <div id="input" className="shrink-0 bg-background pt-3 pb-6 relative">
-        <div className="absolute bottom-full left-0 right-0 h-12 bg-linear-to-t from-background to-transparent pointer-events-none" />
-        <form onSubmit={handleSubmit}>
-          <div className="relative">
-            <BorderBeam size="md" theme="auto" colorVariant="ocean" borderRadius={0}>
-              <Textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    submit();
-                  }
-                }}
-                placeholder="Ask a question..."
-                rows={3}
-                maxLength={500}
-                disabled={isPending || isLoading}
-                className="resize-none pr-12"
-              />
-            </BorderBeam>
-            <Button
-              type="submit"
-              size="icon"
-              className="absolute bottom-1.5 right-1.5"
-              disabled={isPending || isLoading || !text.trim()}
-            >
-              {isPending ? (
-                <Spinner className="w-4 h-4" />
-              ) : (
-                <ArrowUpIcon className="w-4 h-4" />
-              )}
-            </Button>
-          </div>
-        </form>
+
+      <div className="shrink-0 pt-4">
+        <Composer
+          value={text}
+          onChange={setText}
+          onSubmit={submit}
+          placeholder="Ask a question about this space…"
+          disabled={isPending || isLoading}
+          loading={isPending}
+          maxLength={500}
+          hint="Enter to ask, Shift + Enter for a new line"
+        />
       </div>
     </div>
   );

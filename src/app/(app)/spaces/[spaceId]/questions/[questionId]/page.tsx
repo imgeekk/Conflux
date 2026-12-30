@@ -1,15 +1,14 @@
 "use client";
+
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
-  ArrowUpIcon,
   CheckCircleIcon,
   SparkleIcon,
   SmileySadIcon,
   PencilSimpleLineIcon,
-  QuestionMarkIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
 import { useSession } from "@/lib/auth-client";
@@ -23,8 +22,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import Loader from "@/components/Loader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Composer } from "@/components/Composer";
+import { EmptyState } from "@/components/EmptyState";
 import { ExpertSuggestionCard } from "@/components/ExpertSuggestionCard";
+
 export default function QuestionDetailPage() {
   const params = useParams<{ spaceId: string; questionId: string }>();
   const { spaceId, questionId } = params;
@@ -42,23 +43,28 @@ export default function QuestionDetailPage() {
   const [editBody, setEditBody] = useState("");
   const [newAnswerBody, setNewAnswerBody] = useState("");
   const isQuestionAuthor = currentUserId === question?.authorId;
+
   function handleAccept(answerId: string) {
     acceptAnswer(answerId);
   }
-  function handleStartEdit(answer: any) {
+
+  function handleStartEdit(answer: { id: string; body: string }) {
     setEditingAnswerId(answer.id);
     setEditBody(answer.body);
   }
+
   function handleCancelEdit() {
     setEditingAnswerId(null);
     setEditBody("");
   }
+
   function handleSaveEdit(answerId: string) {
     if (!editBody.trim()) return;
     editAnswer({ answerId, body: editBody.trim() });
     setEditingAnswerId(null);
     setEditBody("");
   }
+
   function handleSubmitAnswer() {
     if (!newAnswerBody.trim() || isCreatingAnswer) return;
     createAnswer(
@@ -66,258 +72,270 @@ export default function QuestionDetailPage() {
       { onSuccess: () => setNewAnswerBody("") },
     );
   }
+
   if (isLoading) {
     return (
-      <div className="flex flex-col flex-1 max-w-3xl mx-auto w-full">
-        <div className="h-full flex items-center justify-center">
-          <Loader />
-        </div>
+      <div className="mx-auto flex h-full w-full max-w-3xl items-center justify-center">
+        <Loader />
       </div>
     );
   }
+
   if (isError || !question) {
     return (
-      <div className="flex flex-col flex-1 max-w-3xl mx-auto w-full">
-        <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">
-          <SmileySadIcon className="w-6 h-6" />
-          <p className="text-sm">Question not found</p>
-          <Button variant="link" asChild size="sm">
-            <Link href={`/spaces/${spaceId}/questions`}>Back to questions</Link>
+      <div className="mx-auto flex h-full w-full max-w-3xl flex-col">
+        <div className="flex shrink-0 items-center pb-4">
+          <Button variant="ghost" size="sm" asChild className="gap-1.5">
+            <Link href={`/spaces/${spaceId}/questions`}>
+              <ArrowLeftIcon className="size-3.5" />
+              Back to questions
+            </Link>
           </Button>
+        </div>
+        <div className="border border-border bg-card">
+          <EmptyState
+            icon={<SmileySadIcon className="size-5" />}
+            title="Question not found"
+            description="This question may have been removed, or you may not have access to it."
+            action={
+              <Button variant="outline" size="sm" asChild className="gap-1.5">
+                <Link href={`/spaces/${spaceId}/questions`}>
+                  <ArrowLeftIcon className="size-3.5" />
+                  Back to questions
+                </Link>
+              </Button>
+            }
+          />
         </div>
       </div>
     );
   }
-  const acceptedAnswer = question.answers.find((a) => a.isAccepted);
+
+  const acceptedAnswer = question.answers.find((answer) => answer.isAccepted);
   const otherAnswers = question.answers
-    .filter((a) => !a.isAccepted)
+    .filter((answer) => !answer.isAccepted)
     .sort((a, b) => {
       if (a.isAiDraft && !b.isAiDraft) return -1;
       if (!a.isAiDraft && b.isAiDraft) return 1;
       return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
+
   return (
-    <div className="flex flex-col flex-1 w-full max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="shrink-0 pt-1 pb-3">
-        <Button variant="ghost" asChild size="sm">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-3 pb-4">
+        <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href={`/spaces/${spaceId}/questions`}>
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeftIcon className="size-3.5" />
             Back to questions
           </Link>
         </Button>
       </div>
-      {/* Scrollable feed */}
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-3 px-1 py-1 feed-scrollbar-thin">
-        {/* Question card */}
-        <Card>
-          <CardContent>
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 bg-chart-2/10 flex items-center justify-center shrink-0 mt-0.5">
-                <QuestionMarkIcon className="w-5 h-5 shrink-0 text-chart-2 mt-0.5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">{question.text}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {(question as any).author?.name} ·{" "}
-                  {new Date(question.createdAt).toLocaleDateString()}
-                </p>
+
+      <header className="shrink-0 border-b border-border pb-6">
+        <h1 className="text-balance text-2xl font-medium leading-snug text-foreground md:text-[28px]">
+          {question.text}
+        </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span>{question.author?.name ?? "Unknown"}</span>
+          <span>{new Date(question.createdAt).toLocaleDateString()}</span>
+          <span>
+            {question.answers.length} answer
+            {question.answers.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+      </header>
+
+      <div className="feed-scrollbar-thin min-h-0 flex-1 space-y-6 overflow-y-auto py-6 pr-1">
+        {acceptedAnswer && (
+          <section aria-label="Accepted answer">
+            <div className="flex items-center gap-2">
+              <CheckCircleIcon
+                className="size-4 shrink-0 text-chart-2"
+                weight="fill"
+              />
+              <h2 className="text-xs font-medium text-chart-2">
+                Accepted answer
+              </h2>
+            </div>
+            <div className="mt-3 space-y-3 border border-border bg-card p-4 md:p-5">
+              <p className="whitespace-pre-wrap text-pretty text-sm leading-relaxed text-foreground">
+                {acceptedAnswer.body}
+              </p>
+
+              {acceptedAnswer.isAiDraft && acceptedAnswer.lowConfidence && (
+                <div className="flex items-start gap-2.5 border border-border bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                  <WarningIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+                  <span>
+                    The AI wasn&apos;t fully confident about this answer.
+                  </span>
+                </div>
+              )}
+
+              {acceptedAnswer.isAiDraft &&
+                acceptedAnswer.lowConfidence &&
+                acceptedAnswer.expert && (
+                  <ExpertSuggestionCard expert={acceptedAnswer.expert} />
+                )}
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-[11px] text-muted-foreground">
+                {acceptedAnswer.isAiDraft && (
+                  <span className="inline-flex items-center gap-1">
+                    <SparkleIcon className="size-3 text-chart-2" />
+                    AI-generated draft
+                  </span>
+                )}
+                <span>
+                  {acceptedAnswer.author?.name ??
+                    (acceptedAnswer.isAiDraft ? "AI draft" : "Unknown")}
+                </span>
+                <span>
+                  {new Date(acceptedAnswer.createdAt).toLocaleDateString()}
+                </span>
               </div>
             </div>
-          </CardContent>
-        </Card>
-        {/* Accepted answer */}
-        {acceptedAnswer && (
-          <Card className="border-chart-1/60 dark:border-chart-5/60 border">
-            <CardContent>
-              <div className="flex items-start gap-3">
-                <CheckCircleIcon
-                  className="w-5 h-5 shrink-0 text-chart-2 mt-0.5"
-                  weight="fill"
-                />
-                <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-chart-2 uppercase tracking-wider">
-                      Accepted Answer
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap text-primary">
-                    {acceptedAnswer.body}
-                  </p>
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {(acceptedAnswer as any).author?.name ?? "AI Draft"} ·{" "}
-                    {new Date(acceptedAnswer.createdAt).toLocaleDateString()}
-                  </div>
-                  {acceptedAnswer.isAiDraft && acceptedAnswer.lowConfidence && (
-                    <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-                      <WarningIcon className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>The AI wasn't fully confident about this answer.</span>
+          </section>
+        )}
+
+        {otherAnswers.length > 0 && (
+          <section aria-label="Answers">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-normal text-foreground">
+                Answers
+              </h2>
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {otherAnswers.length} response
+                {otherAnswers.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+            <div className="divide-y divide-border border border-border bg-card">
+              {otherAnswers.map((answer) => (
+                <article
+                  key={answer.id}
+                  className="space-y-3 p-4 md:p-5"
+                >
+                  {answer.isAiDraft && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <SparkleIcon className="size-3 text-chart-2" />
+                      AI-generated draft
                     </div>
                   )}
-                  {acceptedAnswer.isAiDraft && acceptedAnswer.lowConfidence && acceptedAnswer.expert && (
-                    <ExpertSuggestionCard expert={acceptedAnswer.expert} />
+
+                  {answer.isAiDraft && answer.lowConfidence && (
+                    <div className="flex items-start gap-2.5 border border-border bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                      <WarningIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+                      <span>
+                        The AI isn&apos;t fully confident about this answer.
+                      </span>
+                    </div>
                   )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-        {/* All answers section */}
-        {otherAnswers.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
-              {otherAnswers.length} answer{otherAnswers.length !== 1 ? "s" : ""}
-            </h3>
-            {otherAnswers.map((answer) => (
-              <Card key={answer.id}>
-                <CardContent>
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1 min-w-0 space-y-2">
-                      {/* AI badge */}
-                      {answer.isAiDraft && (
-                        <div className="flex items-center gap-1.5">
-                          <SparkleIcon className="w-3.5 h-3.5 text-chart-2" />
-                          <span className="text-xs text-muted-foreground">
-                            AI-generated draft
+
+                  {answer.isAiDraft &&
+                    answer.lowConfidence &&
+                    answer.expert && (
+                      <ExpertSuggestionCard expert={answer.expert} />
+                    )}
+
+                  {editingAnswerId === answer.id ? (
+                    <div className="space-y-2">
+                      <Textarea
+                        value={editBody}
+                        onChange={(event) => setEditBody(event.target.value)}
+                        rows={4}
+                        className="resize-none"
+                      />
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => handleSaveEdit(answer.id)}
+                          disabled={!editBody.trim()}
+                        >
+                          Save
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleCancelEdit}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="whitespace-pre-wrap text-pretty text-sm leading-relaxed text-foreground">
+                        {answer.body}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                          <span>
+                            {answer.author?.name ??
+                              (answer.isAiDraft ? "AI draft" : "Unknown")}
+                          </span>
+                          <span>
+                            {new Date(answer.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                      )}
-                      {/* Low confidence warning */}
-                      {answer.isAiDraft && answer.lowConfidence && (
-                        <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-                          <WarningIcon className="w-4 h-4 shrink-0 mt-0.5" />
-                          <span>The AI isn't fully confident about this answer.</span>
-                        </div>
-                      )}
-                      {/* Expert suggestion */}
-                      {answer.isAiDraft && answer.lowConfidence && answer.expert && (
-                        <ExpertSuggestionCard expert={answer.expert} />
-                      )}
-                      {/* Body: edit mode vs read mode */}
-                      {editingAnswerId === answer.id ? (
-                        <div className="space-y-2">
-                          <Textarea
-                            value={editBody}
-                            onChange={(e) => setEditBody(e.target.value)}
-                            className="resize-none"
-                          />
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => handleSaveEdit(answer.id)}
-                              disabled={!editBody.trim()}
-                            >
-                              Save
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={handleCancelEdit}
-                            >
-                              Cancel
-                            </Button>
+                        {isQuestionAuthor && (
+                          <div className="flex items-center gap-1.5">
+                            {!answer.isAccepted && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="gap-1"
+                                onClick={() => handleAccept(answer.id)}
+                                disabled={isAccepting}
+                              >
+                                {isAccepting ? (
+                                  <Spinner className="size-3.5" />
+                                ) : (
+                                  <CheckCircleIcon className="size-3.5" />
+                                )}
+                                Accept
+                              </Button>
+                            )}
+                            {answer.isAiDraft && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="gap-1"
+                                onClick={() => handleStartEdit(answer)}
+                              >
+                                <PencilSimpleLineIcon className="size-3.5" />
+                                Edit
+                              </Button>
+                            )}
                           </div>
-                        </div>
-                      ) : (
-                        <>
-                          <p className="text-sm leading-relaxed whitespace-pre-wrap text-primary">
-                            {answer.body}
-                          </p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              {(answer as any).author?.name ?? "AI Draft"} ·{" "}
-                              {new Date(answer.createdAt).toLocaleDateString()}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {/* Accept button — only for question author, hide if already accepted */}
-                              {isQuestionAuthor && !answer.isAccepted && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 text-xs gap-1"
-                                  onClick={() => handleAccept(answer.id)}
-                                  disabled={isAccepting}
-                                >
-                                  {isAccepting ? (
-                                    <Spinner className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <CheckCircleIcon className="w-3.5 h-3.5" />
-                                  )}
-                                  Accept
-                                </Button>
-                              )}
-                              {/* Edit button — only for question author, only on AI drafts */}
-                              {isQuestionAuthor && answer.isAiDraft && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-7 text-xs gap-1"
-                                  onClick={() => handleStartEdit(answer)}
-                                >
-                                  <PencilSimpleLineIcon className="w-3.5 h-3.5" />
-                                  Edit
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
         )}
-        {/* Empty state — no accepted answer and no other answers */}
+
         {!acceptedAnswer && otherAnswers.length === 0 && (
-          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground py-12">
-            <SmileySadIcon className="w-6 h-6" />
-            <p className="text-sm text-center">
-              No answers yet. Be the first to answer!
-            </p>
+          <div className="border border-border bg-card">
+            <EmptyState
+              icon={<SmileySadIcon className="size-5" />}
+              title="No answers yet"
+              description="Be the first to answer this question. Your response helps the rest of the team."
+            />
           </div>
         )}
       </div>
-      {/* Human answer form */}
-      <div className="shrink-0 bg-background pt-3 pb-6 relative">
-        <div className="absolute bottom-full left-0 right-0 h-12 bg-linear-to-t from-background to-transparent pointer-events-none" />
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSubmitAnswer();
-          }}
-        >
-          <div className="relative">
-            <Textarea
-              value={newAnswerBody}
-              onChange={(e) => setNewAnswerBody(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmitAnswer();
-                }
-              }}
-              placeholder="Write your answer..."
-              rows={3}
-              maxLength={2000}
-              disabled={isCreatingAnswer}
-              className="resize-none pr-12"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              className="absolute bottom-1.5 right-1.5"
-              disabled={isCreatingAnswer || !newAnswerBody.trim()}
-            >
-              {isCreatingAnswer ? (
-                <Spinner className="w-4 h-4" />
-              ) : (
-                <ArrowUpIcon className="w-4 h-4" />
-              )}
-            </Button>
-          </div>
-        </form>
+
+      <div className="shrink-0 border-t border-border pt-4">
+        <Composer
+          value={newAnswerBody}
+          onChange={setNewAnswerBody}
+          onSubmit={handleSubmitAnswer}
+          placeholder="Write your answer…"
+          loading={isCreatingAnswer}
+          maxLength={2000}
+          hint="Enter to post, Shift + Enter for a new line"
+        />
       </div>
     </div>
   );

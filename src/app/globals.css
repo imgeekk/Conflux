@@ -6,6 +6,35 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@layer base {
+  body {
+    letter-spacing: -0.011em;
+  }
+
+  h1 {
+    letter-spacing: -0.04em;
+  }
+
+  h2 {
+    letter-spacing: -0.03em;
+  }
+
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  h4 {
+    letter-spacing: -0.015em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    letter-spacing: inherit;
+  }
+}
+
 @theme {
   --animate-theme-icon: theme-icon 0.35s ease-out;
   @keyframes theme-icon {

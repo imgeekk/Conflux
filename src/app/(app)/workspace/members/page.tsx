@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -8,16 +9,12 @@ import {
   useCreateInvite,
   useRevokeInvite,
 } from "@/hooks/use-invite";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHeader } from "@/components/PageHeader";
+import Loader from "@/components/Loader";
 import {
   UsersThreeIcon,
   PlusIcon,
@@ -26,14 +23,34 @@ import {
   HashIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import Loader from "@/components/Loader";
 
-function getInviteStatus(invite: { revoked: boolean; expiresAt: string | null; maxUses: number | null; uses: number }) {
-  if (invite.revoked) return { label: "Revoked", color: "text-muted-foreground bg-muted" as const };
-  if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) return { label: "Expired", color: "text-orange-600 bg-orange-50 dark:bg-orange-950" as const };
-  if (invite.maxUses !== null && invite.uses >= invite.maxUses) return { label: "Fully used", color: "text-destructive bg-destructive/10" as const };
-  return { label: "Active", color: "text-chart-2 bg-chart-2/10" as const };
+function getInviteStatus(invite: {
+  revoked: boolean;
+  expiresAt: string | null;
+  maxUses: number | null;
+  uses: number;
+}) {
+  if (invite.revoked)
+    return {
+      label: "Revoked",
+      className: "border-border bg-muted text-muted-foreground",
+    };
+  if (invite.expiresAt && new Date(invite.expiresAt) < new Date())
+    return {
+      label: "Expired",
+      className: "border-destructive/30 bg-destructive/10 text-destructive",
+    };
+  if (invite.maxUses !== null && invite.uses >= invite.maxUses)
+    return {
+      label: "Fully used",
+      className: "border-border bg-muted text-muted-foreground",
+    };
+  return {
+    label: "Active",
+    className: "border-chart-2/40 bg-chart-2/10 text-chart-2",
+  };
 }
+
 export default function MembersPage() {
   const { data: session } = useSession();
   const { workspace } = useWorkspace();
@@ -48,13 +65,12 @@ export default function MembersPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [maxUses, setMaxUses] = useState("1");
   const parsedMaxUses = maxUses.trim() === "" ? null : Number(maxUses);
-  const maxUsesValid = parsedMaxUses === null || (Number.isInteger(parsedMaxUses) && parsedMaxUses > 0);
+  const maxUsesValid =
+    parsedMaxUses === null ||
+    (Number.isInteger(parsedMaxUses) && parsedMaxUses > 0);
 
   function handleGenerate() {
-    if (!maxUsesValid) {
-      throw new Error("maxUses must be a positive integer or null");
-      return;
-    }
+    if (!maxUsesValid) return;
     createInvite(
       { maxUses: parsedMaxUses },
       {
@@ -67,6 +83,7 @@ export default function MembersPage() {
       },
     );
   }
+
   async function handleCopy(inviteId: string, code: string) {
     await navigator.clipboard.writeText(
       `${window.location.origin}/join?code=${code}`,
@@ -74,9 +91,10 @@ export default function MembersPage() {
     setCopiedId(inviteId);
     setTimeout(() => setCopiedId(null), 2000);
   }
+
   if (isLoading) {
     return (
-      <div className="h-full flex items-center justify-center">
+      <div className="flex h-full w-full items-center justify-center">
         <Loader />
       </div>
     );
@@ -84,172 +102,259 @@ export default function MembersPage() {
 
   if (!workspace) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <p className="text-destructive">Workspace not found.</p>
+      <div className="mx-auto flex h-full w-full max-w-3xl items-center justify-center">
+        <p className="text-sm text-destructive">Workspace not found.</p>
       </div>
     );
   }
 
-  if (workspace?.role !== "OWNER") {
+  if (workspace.role !== "OWNER") {
     return (
-      <div className="w-full max-w-2xl mx-auto pt-16 text-center text-sm text-muted-foreground">
-        Only the workspace owner can manage members.
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
+        <PageHeader
+          title="Members & invites"
+          description={`People with access to ${workspace.name}, and links to bring in teammates.`}
+        />
+        <div className="mt-6 border border-border bg-card">
+          <EmptyState
+            icon={<UsersThreeIcon className="size-5" />}
+            title="Owner access only"
+            description="Only the workspace owner can manage members and invite links."
+          />
+        </div>
       </div>
     );
   }
+
   return (
-    <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
-      <div className="flex items-center gap-2">
-        <UsersThreeIcon className="w-6 h-6 text-chart-2" />
-        <h1 className="text-xl font-semibold">Members</h1>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Members</CardTitle>
-          <CardDescription>
-            People with access to {workspace?.name}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col divide-y divide-border">
-          {members.map((m) => (
-            <div key={m.id} className="flex items-center gap-3 py-2.5">
-              {m.user.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={m.user.image}
-                  alt={m.user.name}
-                  className="size-8 rounded-full"
-                />
-              ) : (
-                <div className="size-8 rounded-full bg-chart-2/10 flex items-center justify-center text-xs font-medium">
-                  {m.user.name.charAt(0).toUpperCase()}
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
+      <PageHeader
+        title="Members & invites"
+        description={`People with access to ${workspace.name}, and links to bring in teammates.`}
+      />
+
+      <div className="feed-scrollbar-thin mt-6 min-h-0 flex-1 space-y-6 overflow-y-auto pb-2">
+        <section className="border border-border bg-card">
+          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-normal text-foreground">Members</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                People with access to {workspace.name}
+              </p>
+            </div>
+            <span className="border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground tabular-nums">
+              {members.length}
+            </span>
+          </header>
+
+          {members.length === 0 ? (
+            <EmptyState
+              icon={<UsersThreeIcon className="size-5" />}
+              title="No members yet"
+              description="Invite teammates with a link below."
+            />
+          ) : (
+            <div className="divide-y divide-border">
+              {members.map((member) => (
+                <div
+                  key={member.id}
+                  className="flex items-center gap-3 px-4 py-3"
+                >
+                  {member.user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={member.user.image}
+                      alt={member.user.name}
+                      className="size-8 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-chart-2/10 text-xs font-normal text-chart-2">
+                      {member.user.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-normal leading-snug text-foreground">
+                      {member.user.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                      {member.user.email}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-normal ${
+                      member.role === "OWNER"
+                        ? "border-chart-2/40 bg-chart-2/10 text-chart-2"
+                        : "border-border bg-background text-muted-foreground"
+                    }`}
+                  >
+                    {member.role === "OWNER" ? "Owner" : "Member"}
+                  </span>
+                  {member.role !== "OWNER" &&
+                    member.userId !== currentUserId && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-destructive"
+                        onClick={() => removeMember(member.id)}
+                        title="Remove member"
+                      >
+                        <TrashIcon className="size-4" />
+                      </Button>
+                    )}
                 </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{m.user.name}</p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {m.user.email}
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="border border-border bg-card">
+          <header className="border-b border-border px-4 py-3">
+            <h2 className="text-sm font-normal text-foreground">
+              Invite links
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Share a link or code to add members to {workspace.name}.
+            </p>
+          </header>
+
+          <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex w-full flex-col gap-1.5 sm:w-32">
+                <label
+                  htmlFor="max-uses"
+                  className="text-[10px] font-normal text-muted-foreground"
+                >
+                  Max uses
+                </label>
+                <Input
+                  id="max-uses"
+                  type="number"
+                  min={1}
+                  value={maxUses}
+                  onChange={(e) => setMaxUses(e.target.value)}
+                  placeholder="∞"
+                  title="Leave empty for unlimited"
+                />
+              </div>
+              <Button
+                onClick={handleGenerate}
+                disabled={creating || !maxUsesValid}
+              >
+                {creating ? (
+                  <Spinner className="size-3.5" />
+                ) : (
+                  <>
+                    <PlusIcon className="size-3.5" />
+                    Generate invite link
+                  </>
+                )}
+              </Button>
+              <p className="pb-1.5 text-[11px] text-muted-foreground sm:ml-auto">
+                Leave max uses empty for unlimited.
+              </p>
+            </div>
+
+            {invites.length === 0 ? (
+              <div className="border border-dashed border-border px-4 py-8 text-center">
+                <p className="text-xs font-normal text-foreground">
+                  No invites yet
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  Generate a link above to invite a teammate.
                 </p>
               </div>
-              {m.role !== "OWNER" && m.userId !== currentUserId && (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => removeMember(m.id)}
-                  title="Remove member"
-                >
-                  <TrashIcon className="w-4 h-4" />
-                </Button>
-              )}
-              <span className="text-xs text-muted-foreground">{m.role}</span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Invites</CardTitle>
-          <CardDescription>Share a link or code to add members</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-2">
-            <div className="flex w-full sm:w-24 flex-col gap-1">
-              <label htmlFor="max-uses" className="text-xs font-medium text-muted-foreground">
-                Max uses
-              </label>
-              <Input
-                id="max-uses"
-                type="number"
-                min={1}
-                value={maxUses}
-                onChange={(e) => setMaxUses(e.target.value)}
-                placeholder="∞"
-                title="Leave empty for unlimited"
-              />
-            </div>
-            <Button onClick={handleGenerate} disabled={creating || !maxUsesValid} className="w-35">
-              {creating ? (
-                <Spinner className="w-3.5 h-3.5" />
-              ) : (
-                <div className="flex items-center gap-1">
-                  <PlusIcon className="w-3.5 h-3.5" />
-                  Generate invite link
-                </div>
-              )}
-            </Button>
-          </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {invites.map((invite) => {
+                  const status = getInviteStatus(invite);
+                  const isActive =
+                    !invite.revoked &&
+                    !(
+                      invite.expiresAt &&
+                      new Date(invite.expiresAt) < new Date()
+                    ) &&
+                    !(
+                      invite.maxUses !== null &&
+                      invite.uses >= invite.maxUses
+                    );
+                  return (
+                    <div
+                      key={invite.id}
+                      className={`flex flex-col gap-3 border border-border p-3 ${
+                        invite.revoked
+                          ? "bg-muted/30 opacity-70"
+                          : "bg-background"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <code className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
+                          {invite.code}
+                        </code>
+                        <span
+                          className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-normal ${status.className}`}
+                        >
+                          {status.label}
+                        </span>
+                      </div>
 
-          {invites.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No invites yet.</p>
-          ) : (
-            invites.map((inv) => {
-              const status = getInviteStatus(inv);
-              const isActive = !inv.revoked && !(inv.expiresAt && new Date(inv.expiresAt) < new Date()) && !(inv.maxUses !== null && inv.uses >= inv.maxUses);
-              return (
-                <div
-                  key={inv.id}
-                  className={`flex flex-col gap-2 border p-3 ${inv.revoked ? 'border-border/50 bg-muted/30 opacity-60' : 'border-border'}`}
-                >
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 text-xs truncate">{inv.code}</code>
-                    <span className={`text-[10px] font-medium px-1.5 py-0.5 ${status.color}`}>
-                      {status.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">
-                      {inv.uses}/{inv.maxUses ?? "∞"} uses
-                    </span>
-                    {inv.expiresAt && (
-                      <span className="text-xs text-muted-foreground">
-                        · Expires {new Date(inv.expiresAt).toLocaleDateString()}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {isActive ? (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleCopy(inv.id, inv.code)}
-                        >
-                          <LinkIcon className="w-3.5 h-3.5" />
-                          {copiedId === inv.id ? "Copied!" : "Copy Link"}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(inv.code);
-                            setCopiedId(inv.id);
-                            setTimeout(() => setCopiedId(null), 2000);
-                          }}
-                        >
-                          <HashIcon className="w-3.5 h-3.5" />
-                          {copiedId === inv.id ? "Copied!" : "Copy Code"}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => revokeInvite(inv.id)}
-                        >
-                          <XIcon className="w-3.5 h-3.5" />
-                          Revoke
-                        </Button>
-                      </>
-                    ) : (
-                      <span className="text-xs text-muted-foreground italic">
-                        {inv.revoked ? 'This invite has been revoked' : 'This invite is no longer valid'}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                        <span>
+                          {invite.uses}/{invite.maxUses ?? "∞"} uses
+                        </span>
+                        {invite.expiresAt && (
+                          <span>
+                            Expires{" "}
+                            {new Date(invite.expiresAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </div>
+
+                      {isActive ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleCopy(invite.id, invite.code)}
+                          >
+                            <LinkIcon className="size-3.5" />
+                            {copiedId === invite.id ? "Copied!" : "Copy Link"}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              navigator.clipboard.writeText(invite.code);
+                              setCopiedId(invite.id);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                          >
+                            <HashIcon className="size-3.5" />
+                            {copiedId === invite.id ? "Copied!" : "Copy Code"}
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => revokeInvite(invite.id)}
+                          >
+                            <XIcon className="size-3.5" />
+                            Revoke
+                          </Button>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">
+                          {invite.revoked
+                            ? "This invite has been revoked"
+                            : "This invite is no longer valid"}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

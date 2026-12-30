@@ -99,7 +99,7 @@
   animation: dropdown-out 100ms ease forwards;
 }
 
-/* Shared enter/exit keyframes — slide direction driven by --slide-x/y on the element */
+/* Shared enter/exit keyframes. Slide direction driven by --slide-x/y on the element */
 
 @keyframes dropdown-in {
   from {
@@ -128,7 +128,7 @@
 .tiptap-dropdown-menu-label {
   padding: 0.75rem 0.5rem 0.25rem;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: normal;
   text-transform: capitalize;
   color: var(--tt-dropdown-menu-label-color);

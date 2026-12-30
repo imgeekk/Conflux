@@ -1,5 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useState } from "react";
+import { BorderBeam } from "border-beam";
 import {
   Sheet,
   SheetContent,
@@ -8,23 +10,26 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
-import { BorderBeam } from "border-beam";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/workspace-context";
 import {
   SmileySadIcon,
   FileIcon,
   QuestionMarkIcon,
+  MagnifyingGlassIcon,
+  SparkleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import Loader from "./Loader";
 import { ApiExpertSummary, SearchSource } from "@/lib/types";
+
 interface SearchSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
 export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
   const { workspace } = useWorkspace();
   const [query, setQuery] = useState("");
@@ -34,6 +39,7 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
   const [lowConfidence, setLowConfidence] = useState(false);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+
   function reset() {
     setQuery("");
     setAnswer("");
@@ -43,8 +49,10 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
     setExpert(null);
     setLowConfidence(false);
   }
-  async function handleSubmit() {
-    if (!query.trim() || !workspace?.id) return;
+
+  async function runSearch(rawQuery: string) {
+    const trimmed = rawQuery.trim();
+    if (!trimmed || !workspace?.id || loading) return;
     setLoading(true);
     setSearched(true);
     try {
@@ -52,7 +60,7 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          query: query.trim(),
+          query: trimmed,
           workspaceId: workspace.id,
         }),
       });
@@ -71,6 +79,7 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
       setLoading(false);
     }
   }
+
   return (
     <Sheet
       open={open}
@@ -79,65 +88,118 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
         onOpenChange(newOpen);
       }}
     >
-      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col">
-        <SheetHeader>
-          <SheetTitle>Search</SheetTitle>
-          <SheetDescription>
-            Ask a question and get answers from your knowledge base.
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col gap-0 p-0 sm:max-w-lg"
+      >
+        <SheetHeader className="border-b border-border px-5 py-4 pr-12">
+          <SheetTitle className="text-lg font-medium tracking-tight">
+            Ask your knowledge base
+          </SheetTitle>
+          <SheetDescription className="max-w-sm text-xs leading-relaxed">
+            Answers are grounded in your team&apos;s documents and verified Q&amp;A,
+            with sources cited.
           </SheetDescription>
         </SheetHeader>
-        <div className="flex gap-2 px-4 pb-3">
-          <BorderBeam size="sm" theme="auto" colorVariant="ocean" className="flex-1" borderRadius={0}>
-            <Input
-              placeholder="Ask anything..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-              disabled={loading}
-            />
-          </BorderBeam>
-          <Button onClick={handleSubmit} disabled={loading || !query.trim()}>
-            Send
-          </Button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4">
-          {loading && (
-            <div className="flex-col items-center justify-center mt-8">
-              <div className="flex items-center justify-center">
-                <Loader size="sm" />
+
+        <div className="border-b border-border px-5 py-4">
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              runSearch(query);
+            }}
+          >
+            <BorderBeam
+              theme="auto"
+              colorVariant="ocean"
+              borderRadius={0}
+              active={!loading}
+              className="min-w-0 flex-1"
+            >
+              <div className="relative">
+                <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Ask anything…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  disabled={loading}
+                  className="h-10 pl-9"
+                  autoFocus
+                />
               </div>
-              <p className="text-xs text-center text-muted-foreground mt-2">
-                Searching your knowledge base for answers...
+            </BorderBeam>
+            <Button
+              type="submit"
+              disabled={loading || !query.trim()}
+              className="h-10 px-4"
+            >
+              {loading ? <Spinner className="size-4" /> : "Ask"}
+            </Button>
+          </form>
+        </div>
+
+        <div className="feed-scrollbar-thin flex-1 overflow-y-auto px-5 py-5">
+          {!searched && !loading && (
+            <div className="flex h-full min-h-64 flex-col items-center justify-center px-4 text-center">
+              <div className="mb-4 flex size-11 items-center justify-center border border-border bg-muted/40 text-chart-2">
+                <SparkleIcon className="size-5" />
+              </div>
+              <p className="text-sm font-normal text-foreground">
+                Search with a question, not keywords
+              </p>
+              <p className="mt-1.5 max-w-xs text-pretty text-xs leading-relaxed text-muted-foreground">
+                Conflux embeds your question, finds the most relevant passages,
+                and synthesises an answer grounded in your workspace.
               </p>
             </div>
           )}
+
+          {loading && (
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader size="sm" />
+              <p className="mt-3 text-xs text-muted-foreground">
+                Searching your knowledge base…
+              </p>
+            </div>
+          )}
+
           {searched && !loading && answer && (
-            <>
-              {lowConfidence && expert && (
-                <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded px-3 py-2">
-                  <WarningIcon className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>The AI isn't fully confident about this answer.</span>
+            <div className="space-y-5">
+              {lowConfidence && (
+                <div className="flex items-start gap-2.5 border border-border bg-muted/50 px-3 py-2.5 text-xs text-foreground">
+                  <WarningIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
+                  <span>The AI isn&apos;t fully confident about this answer.</span>
                 </div>
               )}
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                {answer}
-              </p>
+
+              <div>
+                <p className="whitespace-pre-wrap text-pretty text-sm leading-relaxed text-foreground">
+                  {answer}
+                </p>
+              </div>
+
               {expert && (
-                <div className="flex items-center gap-2.5 border border-border rounded p-3">
+                <div className="flex items-center gap-3 border border-border bg-card p-3">
                   {expert.image ? (
-                    <img src={expert.image} alt={expert.name} className="size-8 rounded-full shrink-0" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={expert.image}
+                      alt={expert.name}
+                      className="size-9 shrink-0 rounded-full object-cover"
+                    />
                   ) : (
-                    <div className="size-8 rounded-full bg-chart-2/10 flex items-center justify-center text-xs font-medium shrink-0">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-chart-2/10 text-xs font-normal text-chart-2">
                       {expert.name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-normal text-foreground">
                       Consider asking {expert.name}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {expert.topTag
-                        ? `Top expert on ${expert.topTag.name} · ${expert.totalScore} pts`
+                        ? `Top expert on ${expert.topTag.name}, ${expert.totalScore} pts`
                         : `${expert.totalScore} pts`}
                     </p>
                   </div>
@@ -146,57 +208,67 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
 
               {sources.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2">
+                  <p className="mb-2 text-xs font-normal text-muted-foreground">
                     Sources
                   </p>
-                  <div className="space-y-1">
-                    {sources.map((s) => (
-                      <div
-                        key={`${s.sourceType}-${s.sourceId}`}
-                        className="flex items-center gap-2 text-sm text-muted-foreground"
-                      >
-                        {s.sourceType === "document" ? (
-                          <Link
-                            href={`/spaces/${s.spaceId}/docs/${s.sourceId}`}
-                            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                          >
-                            <Button
-                              variant="outline"
-                              size="icon"
-                            >
-                              <FileIcon className="w-3.5 h-3.5" />
-                            </Button>
-                            <span className="truncate">{s.sourceTitle}</span>
-                          </Link>
-                        ) : (
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Button
-                              variant="outline"
-                              size="icon"
-                            >
-                              <QuestionMarkIcon className="w-3.5 h-3.5 shrink-0" />
-                            </Button>
-                            <span className="truncate">{s.sourceTitle}</span>
-                          </div>
-                        )}
-                        {s.author && (
-                          <span className="text-xs text-muted-foreground truncate">
-                            {s.sourceType === "answer" ? "Answered by" : "Written by"} {s.author.name}
+                  <div className="divide-y divide-border border border-border bg-card">
+                    {sources.map((source) => {
+                      const content = (
+                        <>
+                          <span className="flex size-7 shrink-0 items-center justify-center border border-border bg-background text-chart-2">
+                            {source.sourceType === "document" ? (
+                              <FileIcon className="size-3.5" />
+                            ) : (
+                              <QuestionMarkIcon className="size-3.5" />
+                            )}
                           </span>
-                        )}
-                      </div>
-                    ))}
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13px] font-normal text-foreground">
+                              {source.sourceTitle}
+                            </span>
+                            {source.author && (
+                              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                                {source.sourceType === "answer"
+                                  ? "Answered by"
+                                  : "Written by"}{" "}
+                                {source.author.name}
+                              </span>
+                            )}
+                          </span>
+                        </>
+                      );
+
+                      return source.sourceType === "document" ? (
+                        <Link
+                          key={`${source.sourceType}-${source.sourceId}`}
+                          href={`/spaces/${source.spaceId}/docs/${source.sourceId}`}
+                          className="flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/40"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        <div
+                          key={`${source.sourceType}-${source.sourceId}`}
+                          className="flex items-center gap-2.5 px-3 py-2.5"
+                        >
+                          {content}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
+
           {searched && !loading && !answer && (
-            <div>
-              <SmileySadIcon className="w-6 h-6 text-muted-foreground mx-auto mt-8" />
-              <p className="text-xs text-center text-muted-foreground mt-2">
-                I couldn't find any relevant information in your knowledge base
-                to answer this question.
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="mb-3 flex size-11 items-center justify-center border border-border bg-muted/40 text-muted-foreground">
+                <SmileySadIcon className="size-5" />
+              </div>
+              <p className="max-w-xs text-pretty text-xs leading-relaxed text-muted-foreground">
+                Nothing in your knowledge base answers that yet. Try rephrasing,
+                or post it as a question for your team.
               </p>
             </div>
           )}
