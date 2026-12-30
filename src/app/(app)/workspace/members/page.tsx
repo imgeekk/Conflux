@@ -63,6 +63,7 @@ export default function MembersPage() {
     useCreateInvite(workspaceId);
   const { mutate: revokeInvite } = useRevokeInvite(workspaceId);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [freshInviteId, setFreshInviteId] = useState<string | null>(null);
   const [maxUses, setMaxUses] = useState("1");
   const parsedMaxUses = maxUses.trim() === "" ? null : Number(maxUses);
   const maxUsesValid =
@@ -78,7 +79,9 @@ export default function MembersPage() {
           const link = `${window.location.origin}/join?code=${invite.code}`;
           navigator.clipboard.writeText(link);
           setCopiedId(invite.id);
+          setFreshInviteId(invite.id);
           setTimeout(() => setCopiedId(null), 2000);
+          setTimeout(() => setFreshInviteId(null), 500);
         },
       },
     );
@@ -280,11 +283,11 @@ export default function MembersPage() {
                   return (
                     <div
                       key={invite.id}
-                      className={`flex flex-col gap-3 border border-border p-3 ${
+                      className={`flex flex-col gap-3 border border-border p-3 transition-[background-color,opacity] duration-200 ease-out ${
                         invite.revoked
                           ? "bg-muted/30 opacity-70"
                           : "bg-background"
-                      }`}
+                      } ${freshInviteId === invite.id ? "motion-enter" : ""}`}
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <code className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">

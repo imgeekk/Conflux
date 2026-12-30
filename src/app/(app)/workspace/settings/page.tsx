@@ -92,7 +92,7 @@ export default function SettingsPage() {
 
             {settings?.hasApiKey ? (
               <div
-                className={`flex flex-wrap items-center gap-3 border border-chart-2/40 bg-chart-2/10 px-3 py-2.5 text-xs ${
+                className={`motion-enter flex flex-wrap items-center gap-3 border border-chart-2/40 bg-chart-2/10 px-3 py-2.5 text-xs ${
                   settings.isOwner ? "justify-between" : "justify-start"
                 }`}
               >
@@ -160,12 +160,12 @@ export default function SettingsPage() {
                 </div>
 
                 {updateError && updateError.message && (
-                  <p className="border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  <p className="motion-enter border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                     {updateError.message}
                   </p>
                 )}
                 {success && (
-                  <p className="flex items-center gap-1.5 text-xs text-chart-2">
+                  <p className="motion-enter flex items-center gap-1.5 text-xs text-chart-2">
                     <CheckCircleIcon className="size-3.5" />
                     Saved successfully!
                   </p>

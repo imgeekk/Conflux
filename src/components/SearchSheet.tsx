@@ -165,7 +165,7 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
           )}
 
           {searched && !loading && answer && (
-            <div className="space-y-5">
+            <div className="motion-enter space-y-5">
               {lowConfidence && (
                 <div className="flex items-start gap-2.5 border border-border bg-muted/50 px-3 py-2.5 text-xs text-foreground">
                   <WarningIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
@@ -262,7 +262,7 @@ export default function SearchSheet({ open, onOpenChange }: SearchSheetProps) {
           )}
 
           {searched && !loading && !answer && (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="motion-enter flex flex-col items-center justify-center py-12 text-center">
               <div className="mb-3 flex size-11 items-center justify-center border border-border bg-muted/40 text-muted-foreground">
                 <SmileySadIcon className="size-5" />
               </div>

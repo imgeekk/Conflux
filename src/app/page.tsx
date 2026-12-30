@@ -146,18 +146,18 @@ function ScrollAwareHeader({
       className="sticky z-50 mx-auto max-w-6xl border-x border-b border-border/60 bg-background/85 backdrop-blur-xl"
     >
       <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-1.5">
           <img
             src="/logo.png"
             alt="Conflux Logo"
-            className="size-6 border border-border bg-background p-0.5"
+            className="size-6 bg-background p-0.5"
           />
-          <span className="text-sm font-medium">
+          <span className="text-md font-semibold">
             Conflux
           </span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-6 text-[11px] font-normal text-muted-foreground md:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-6 text-xs font-normal text-muted-foreground md:flex">
           {NAV_LINKS.map((link) =>
             link.external ? (
               <a
@@ -216,7 +216,7 @@ export default function LandingPage() {
         >
           <div className="relative mx-auto max-w-4xl px-6 text-center">
             <Reveal delay={80}>
-              <h1 className="text-balance text-4xl font-medium leading-[1.08] text-background md:text-6xl lg:text-7xl">
+              <h1 className="text-balance text-4xl leading-[1.08] text-background md:text-5xl lg:text-6xl">
                 Your team&rsquo;s knowledge,
                 <br />
                 finally findable.
@@ -262,8 +262,6 @@ export default function LandingPage() {
             <Reveal delay={60}>
               <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
                 Every team has a knowledge problem.
-                <br className="hidden md:block" />
-                Nobody has solved it.
               </h2>
             </Reveal>
 
@@ -302,7 +300,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-5xl px-6">
             <Reveal delay={60}>
               <h2 className="text-balance text-3xl font-medium leading-tight md:text-4xl">
-                Three things no single tool does together.
+                Three things <span><img src="/logo.png" alt="Conflux Logo" className="size-9 inline" /> Conflux</span> does together.
               </h2>
             </Reveal>
 
@@ -751,9 +749,9 @@ export default function LandingPage() {
         </section>
 
         {/* CTA */}
-        <section className="border-t border-border/60 bg-[url('/cta.png')] bg-cover py-24 md:py-32">
+        <section className="bg-[url('/cta.png')] bg-cover py-24 md:py-32">
           <div className="mx-auto max-w-5xl px-6">
-            <div className="grid items-center gap-8 border border-border bg-background/85 p-6 backdrop-blur md:grid-cols-[1fr_auto] md:p-8">
+            <div className="grid items-center gap-8 p-6 md:grid-cols-[1fr_auto] md:p-8">
               <div>
                 <Reveal delay={80}>
                   <h2 className="text-balance text-2xl font-medium leading-tight md:text-3xl">

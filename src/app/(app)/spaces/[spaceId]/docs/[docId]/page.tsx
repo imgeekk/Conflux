@@ -71,10 +71,6 @@ export default async function DocViewPage({ params }: { params: Params }) {
               <ClockIcon className="size-3.5" />
               Updated {new Date(doc.updatedAt).toLocaleDateString()}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CubeIcon className="size-3.5" />
-              {doc.chunks.length} chunk{doc.chunks.length !== 1 ? "s" : ""}
-            </span>
           </div>
 
           {tags && tags.length > 0 && (

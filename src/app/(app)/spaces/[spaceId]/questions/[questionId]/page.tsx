@@ -25,6 +25,7 @@ import Loader from "@/components/Loader";
 import { Composer } from "@/components/Composer";
 import { EmptyState } from "@/components/EmptyState";
 import { ExpertSuggestionCard } from "@/components/ExpertSuggestionCard";
+import { cn } from "@/lib/utils";
 
 export default function QuestionDetailPage() {
   const params = useParams<{ spaceId: string; questionId: string }>();
@@ -42,9 +43,12 @@ export default function QuestionDetailPage() {
   const [editingAnswerId, setEditingAnswerId] = useState<string | null>(null);
   const [editBody, setEditBody] = useState("");
   const [newAnswerBody, setNewAnswerBody] = useState("");
+  const [freshAnswerId, setFreshAnswerId] = useState<string | null>(null);
+  const [justAcceptedId, setJustAcceptedId] = useState<string | null>(null);
   const isQuestionAuthor = currentUserId === question?.authorId;
 
   function handleAccept(answerId: string) {
+    setJustAcceptedId(answerId);
     acceptAnswer(answerId);
   }
 
@@ -69,7 +73,13 @@ export default function QuestionDetailPage() {
     if (!newAnswerBody.trim() || isCreatingAnswer) return;
     createAnswer(
       { body: newAnswerBody.trim() },
-      { onSuccess: () => setNewAnswerBody("") },
+      {
+        onSuccess: (created) => {
+          setNewAnswerBody("");
+          setFreshAnswerId(created.id);
+          setTimeout(() => setFreshAnswerId(null), 500);
+        },
+      },
     );
   }
 
@@ -147,7 +157,10 @@ export default function QuestionDetailPage() {
 
       <div className="feed-scrollbar-thin min-h-0 flex-1 space-y-6 overflow-y-auto py-6 pr-1">
         {acceptedAnswer && (
-          <section aria-label="Accepted answer">
+          <section
+            aria-label="Accepted answer"
+            className={cn(justAcceptedId === acceptedAnswer.id && "motion-enter")}
+          >
             <div className="flex items-center gap-2">
               <CheckCircleIcon
                 className="size-4 shrink-0 text-chart-2"
@@ -211,7 +224,10 @@ export default function QuestionDetailPage() {
               {otherAnswers.map((answer) => (
                 <article
                   key={answer.id}
-                  className="space-y-3 p-4 md:p-5"
+                  className={cn(
+                    "space-y-3 p-4 md:p-5",
+                    freshAnswerId === answer.id && "motion-enter",
+                  )}
                 >
                   {answer.isAiDraft && (
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

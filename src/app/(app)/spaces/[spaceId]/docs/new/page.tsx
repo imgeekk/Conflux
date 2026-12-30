@@ -29,7 +29,7 @@ export default function NewDocPage() {
   }
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
+    <div className="mx-auto w-full max-w-3xl pb-12">
       <div className="flex shrink-0 items-center pb-2">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href={`/spaces/${spaceId}`}>
@@ -44,11 +44,8 @@ export default function NewDocPage() {
         description="Give it a clear title, write what your team needs to know, then tag it so the right questions find it."
       />
 
-      <form
-        onSubmit={handleSubmit}
-        className="mt-6 flex min-h-0 flex-1 flex-col"
-      >
-        <div className="feed-scrollbar-thin min-h-0 flex-1 space-y-5 overflow-y-auto pb-6">
+      <form onSubmit={handleSubmit} className="mt-6">
+        <div className="space-y-5 pb-6">
           <input
             id="doc-title"
             type="text"
@@ -84,7 +81,7 @@ export default function NewDocPage() {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-end">
           <Button variant="ghost" asChild>
             <Link href={`/spaces/${spaceId}`}>Cancel</Link>
           </Button>

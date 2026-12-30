@@ -19,7 +19,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex h-full min-h-52 flex-col items-center justify-center px-6 py-10 text-center",
+        "motion-enter flex h-full min-h-52 flex-col items-center justify-center px-6 py-10 text-center",
         className,
       )}
     >

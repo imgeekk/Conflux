@@ -73,7 +73,7 @@ export default function NewWorkspacePage() {
           <TabsTrigger value="join">Join</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="create" className="pt-4">
+        <TabsContent value="create" className="motion-enter pt-4">
           <form
             onSubmit={handleSubmit}
             className="flex flex-col gap-4 border border-border bg-card p-4"
@@ -95,7 +95,7 @@ export default function NewWorkspacePage() {
               />
             </div>
             {isError && (
-              <p className="border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p className="motion-enter border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 Something went wrong. Please try again.
               </p>
             )}
@@ -114,7 +114,7 @@ export default function NewWorkspacePage() {
           </form>
         </TabsContent>
 
-        <TabsContent value="join" className="pt-4">
+        <TabsContent value="join" className="motion-enter pt-4">
           <form
             onSubmit={handleJoin}
             className="flex flex-col gap-4 border border-border bg-card p-4"
@@ -137,7 +137,7 @@ export default function NewWorkspacePage() {
               />
             </div>
             {joinError && (
-              <p className="border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p className="motion-enter border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {joinError}
               </p>
             )}

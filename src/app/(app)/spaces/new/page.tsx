@@ -93,7 +93,7 @@ export default function Page() {
           </div>
 
           {isError && (
-            <p className="border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <p className="motion-enter border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error instanceof Error
                 ? error.message
                 : "Failed to create space. Please try again."}

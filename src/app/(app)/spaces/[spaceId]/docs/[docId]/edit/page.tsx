@@ -72,8 +72,8 @@ function EditDocForm({
   }
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
-      <div className="flex shrink-0 items-center pb-4">
+    <div className="mx-auto w-full max-w-3xl pb-12">
+      <div className="flex items-center pb-2">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href={`/spaces/${spaceId}/docs/${docId}`}>
             <ArrowLeftIcon className="size-3.5" />
@@ -83,77 +83,62 @@ function EditDocForm({
       </div>
 
       <PageHeader
-        className="shrink-0"
         title="Edit document"
         description="Update the title, content, or tags. Changes are re-embedded for search when you save."
       />
 
-      <form onSubmit={handleSubmit} className="mt-6 flex min-h-0 flex-1 flex-col">
-        <div className="feed-scrollbar-thin min-h-0 flex-1 space-y-5 overflow-y-auto pb-6">
-          <div>
-            <label
-              htmlFor="doc-title"
-              className="mb-2 block text-[10px] font-normal text-muted-foreground"
-            >
-              Title
-            </label>
-            <input
-              id="doc-title"
-              type="text"
-              name="title"
-              defaultValue={doc.title}
-              onChange={() => setChanged(true)}
-              placeholder="Add document title"
-              required
-              autoFocus
-              className="w-full border-b border-border bg-transparent pb-3 text-2xl font-medium tracking-tight text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-chart-2 md:text-3xl"
-            />
-          </div>
+      <form onSubmit={handleSubmit} className="mt-6">
+        <div className="space-y-5 pb-6">
+          <input
+            id="doc-title"
+            type="text"
+            name="title"
+            defaultValue={doc.title}
+            onChange={() => setChanged(true)}
+            placeholder="Untitled document"
+            aria-label="Document title"
+            required
+            autoFocus
+            className="w-full bg-transparent text-2xl font-medium leading-tight tracking-tight text-foreground outline-none placeholder:text-muted-foreground/40 md:text-3xl"
+          />
 
-          <div>
-            <p className="mb-2 text-[10px] font-normal text-muted-foreground">
-              Content
-            </p>
-            <TipTapEditor
-              content={doc.content ?? ""}
-              onChange={(json) => {
-                contentRef.current = json;
-                setChanged(true);
-              }}
-              placeholder="Write your document..."
-            />
-          </div>
-
-          <div className="border border-border bg-card p-4">
-            <label className="mb-2 block text-[10px] font-normal text-muted-foreground">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
               Tags
-            </label>
-            <TagPicker
-              selectedIds={selectedTagIds}
-              onChange={(ids) => {
-                setSelectedTagIds(ids);
-                setChanged(true);
-              }}
-            />
-            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              Tags route questions to the right experts and make this document
-              easier to find.
-            </p>
+            </span>
+            <div className="min-w-0 flex-1">
+              <TagPicker
+                selectedIds={selectedTagIds}
+                onChange={(ids) => {
+                  setSelectedTagIds(ids);
+                  setChanged(true);
+                }}
+              />
+            </div>
           </div>
+
+          <TipTapEditor
+            content={doc.content ?? ""}
+            onChange={(json) => {
+              contentRef.current = json;
+              setChanged(true);
+            }}
+            placeholder="Start writing..."
+          />
+
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Tags route questions to the right experts, and saving re-indexes
+            this document for search.
+          </p>
         </div>
 
-        <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] text-muted-foreground">
-            Saving re-indexes this document for search.
-          </p>
-          <div className="flex items-center gap-2 sm:justify-end">
-            <Button variant="ghost" asChild>
-              <Link href={`/spaces/${spaceId}/docs/${docId}`}>Cancel</Link>
-            </Button>
-            <Button type="submit" disabled={isPending || !changed}>
-              {isPending ? <Spinner className="size-4" /> : "Save changes"}
-            </Button>
-          </div>
+        <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-end">
+          <Button variant="ghost" asChild>
+            <Link href={`/spaces/${spaceId}/docs/${docId}`}>Cancel</Link>
+          </Button>
+          <Button type="submit" disabled={isPending || !changed}>
+            {isPending ? <Spinner className="size-4" /> : "Save changes"}
+          </Button>
         </div>
       </form>
     </div>
@@ -166,7 +151,7 @@ export default function EditDocPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
+      <div className="flex w-full items-center justify-center py-24">
         <Loader />
       </div>
     );
@@ -174,8 +159,8 @@ export default function EditDocPage() {
 
   if (!doc) {
     return (
-      <div className="mx-auto flex h-full w-full max-w-3xl flex-col">
-        <div className="flex shrink-0 items-center pb-4">
+      <div className="mx-auto w-full max-w-3xl pb-12">
+        <div className="flex items-center pb-2">
           <Button variant="ghost" size="sm" asChild className="gap-1.5">
             <Link href={`/spaces/${spaceId}`}>
               <ArrowLeftIcon className="size-3.5" />

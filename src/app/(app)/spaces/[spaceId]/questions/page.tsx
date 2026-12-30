@@ -18,6 +18,7 @@ import { Composer } from "@/components/Composer";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import Loader from "@/components/Loader";
+import { cn } from "@/lib/utils";
 
 export default function QuestionsPage() {
   const params = useParams<{ spaceId: string }>();
@@ -97,7 +98,10 @@ export default function QuestionsPage() {
               return (
                 <div
                   key={q.id}
-                  className="group relative flex items-start gap-3 px-4 py-4 transition-colors focus-within:bg-muted/30 hover:bg-muted/30"
+                  className={cn(
+                    "group relative flex items-start gap-3 px-4 py-4 transition-colors focus-within:bg-muted/30 hover:bg-muted/30",
+                    isOptimistic && "motion-enter",
+                  )}
                 >
                   <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-border bg-background text-chart-2 transition-colors group-hover:border-chart-2/40">
                     <QuestionMarkIcon className="size-4" />
